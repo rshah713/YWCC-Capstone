@@ -1,0 +1,13 @@
+{
+    "app":{
+        "cfengine":"adobe@2025"
+    },
+    "JVM":{
+        "javaVersion":"openjdk21"
+    },
+    "web":{
+        "http":{
+            "port":"8080"
+        }
+    }
+}
