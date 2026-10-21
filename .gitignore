@@ -7,6 +7,9 @@
 # BlueJ files
 *.ctxt
 
+# Mac system files
+.DS_Store
+
 # ColdFusion Docker-generated files
 WEB-INF/
 config.log
