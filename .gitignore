@@ -11,7 +11,7 @@
 .DS_Store
 
 # ColdFusion Docker-generated files
-WEB-INF/
+WEB-INF/*
 config.log
 crossdomain.xml
 

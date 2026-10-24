@@ -1,8 +1,0 @@
-{
-    "app":{
-        "cfengine":"adobe@2025"
-    },
-    "web":{
-        "directoryBrowsing":"false"
-    }
-}
