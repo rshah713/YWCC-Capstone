@@ -6,9 +6,10 @@ component {
     
     this.serialization.preserveCaseForStructKey = true;
 
-    // CommandBox installs jwt-cfml outside the src webroot
-    // This makes it accessible in the normal namespace
-    this.mappings["/jwtcfml"] = expandPath("../modules/jwtcfml");
+    // CommandBox installs jwt-cfml outside the src webroot.
+    // Resolve from Application.cfc so a request under /api does not
+    // point this mapping at src/modules instead.
+    this.mappings["/jwtcfml"] = getCanonicalPath(getDirectoryFromPath(getCurrentTemplatePath()) & "../modules/jwtcfml");
 
     public boolean function onApplicationStart() {
         application.softwareName = this.name;
