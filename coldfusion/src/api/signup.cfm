@@ -10,7 +10,7 @@ if (cgi.request_method != "POST") {
     phase = structKeyExists(form, "phase") ? form.phase : "";
     accountType = structKeyExists(form, "state") ? form.state : "";
 
-    if (!accountType == "doctor" && !accountType == "patient") {
+    if (accountType != "doctor" && accountType != "patient") {
         responseBody = { message: "Role '#accountType#' invalid, please try again" };
     } else {
         email = form.email;
