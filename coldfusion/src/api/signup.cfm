@@ -33,7 +33,7 @@ if (cgi.request_method != "POST") {
             passwordMatches = false;
             try {
                 passwordMatches = passwordHashVerify(password, userLookup.hashed_password[1]);
-            } catch (error) {
+            } catch (any error) {
                 passwordMatches = false;
             }
 
@@ -96,7 +96,7 @@ if (cgi.request_method != "POST") {
                 }
                 shouldIssueToken = true;
                 responseBody = { redirect: "/login_choice" };
-            } catch (error) {
+            } catch (any error) {
                 responseBody = { message: "The account could not be created. Please try again." };
             }
         }
