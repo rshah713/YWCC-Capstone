@@ -16,7 +16,7 @@
         <cfif !structKeyExists(url, "state")>
             <div class="card">
                 <p>Step 1 of 2: Choose your role</p>
-                <h3>Log In</h3>
+                <h3>Sign Up</h3>
                 <br />
                 <div class="card-subcontainer">
                     <h4>Doctor</h4>
