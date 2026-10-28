@@ -1,0 +1,6 @@
+version: 1
+general: {}
+secrets-management:
+    project-id: e2c3147d-3aa8-41d8-a52c-412c78918064
+    default-environment: dev
+    default-secret-path: /internal_secrets/jitsi_stack
