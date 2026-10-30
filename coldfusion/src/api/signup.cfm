@@ -54,7 +54,7 @@ if (cgi.request_method != "POST") {
                     );
                 }
                 shouldIssueToken = true;
-                responseBody = { redirect: "/dashboard.cfm" };
+                responseBody = { redirect: "/dashboard.cfm" }; //TODO change to calendar
             }
         } else {
             firstName = form.fname;
@@ -95,34 +95,15 @@ if (cgi.request_method != "POST") {
                     );
                 }
                 shouldIssueToken = true;
-                responseBody = { redirect: "/login_choice" };
+                responseBody = { redirect: "/dashboard.cfm" }; //TODO change to calendar
             } catch (any error) {
                 responseBody = { message: "The account could not be created. Please try again." };
             }
         }
 
         if (shouldIssueToken) {
-            expiresAt = dateAdd("d", 1, now());
-            payload = {
-                "iss": application.hostName,
-                "sub": toString(userId),
-                "role": accountType,
-                "exp": expiresAt
-            };
-
-            token = application.jwtInstance.encode(payload, application.jwtSecretKey, "HS256");
-            
-            //swaps cookie request protocol depending on deployment env (https when deployed, http otherwise)
-            secureCookie = application.environmentSlug == "prod" ? true : false;
-
-            cfcookie(
-                name = "authToken",
-                value = token,
-                expires = expiresAt,
-                secure = secureCookie,
-                httpOnly = true, //cookies only accessible over http[s]
-                sameSite = "Lax" //only to the issuer site
-            );
+            session.role = accountType; //session expires with defn' in @Application.cfc
+            session.user_id = userId;
         }
     }
 }

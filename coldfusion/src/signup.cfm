@@ -6,14 +6,15 @@
     </head>
 
     <body>
-        <div class="nav-top-box">
-            <cfoutput>
-                <img class="nav-content-top" src="#application.logoPath#" alt="#encodeForHTMLAttribute(application.softwareName)# logo" />
-                <p class="nav-content-top">#application.softwareName#</p>
-            </cfoutput>
-        </div>
+        
+        <cfinclude template="templates/navbar.cfm" >
 
-        <cfif !structKeyExists(url, "state")>
+        <cfif structKeyExists(session, role)> //if already logged in
+            //TODO navigate to profile/calendar
+            <cfabort>
+        </cfif>
+
+        <cfif !structKeyExists(url, "state")> //if not started signup flow
             <div class="card">
                 <p>Step 1 of 2: Choose your role</p>
                 <h3>Sign Up</h3>

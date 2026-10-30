@@ -1,4 +1,7 @@
 component {
+    this.sessionManagement = true;
+    this.sessionTimeout = createTimeSpan(1, 0, 0, 0);
+    
     this.name = "MedManage";
     this.logoPath = "/assets/medical_management_logo.png";
     
@@ -16,8 +19,11 @@ component {
         application.logoPath = this.logoPath;
         application.hostName = this.name;
         application.environmentSlug = server.system.environment.APP_ENV_SLUG;
-        application.jwtSecretKey = server.system.environment.JWT_SECRET_KEY;
-        application.jwtInstance = new jwtcfml.models.jwt();
+        
+        // letting cf do session management
+        // application.jwtSecretKey = server.system.environment.JWT_SECRET_KEY;
+        // application.jwtInstance = new jwtcfml.models.jwt();
+        
         return true;
     }
 }
