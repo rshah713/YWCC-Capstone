@@ -1,9 +1,3 @@
 {
-    "dependencies":{
-        "jwt-cfml":"^1.2.1"
-    },
-    "installPaths":{
-        "jwt-cfml":"modules/jwtcfml/"
-    },
     "name":"medical_management_app"
 }

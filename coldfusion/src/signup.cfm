@@ -1,20 +1,20 @@
+<cfscript>
+    if(structKeyExists(session, "role") && session.role != "") {
+        location(url="dashboard.cfm", addToken=false);
+    }
+</cfscript>
+
 <!DOCTYPE html>
 <html>
     <head>
-        <link rel="stylesheet" href="styles.css">
-        <script src="https://kit.fontawesome.com/40094f2e15.js" crossorigin="anonymous"></script>
+        <cfinclude template="templates/sharedHTMLHead.cfm">
     </head>
 
     <body>
         
         <cfinclude template="templates/navbar.cfm" >
 
-        <cfif structKeyExists(session, role)> //if already logged in
-            //TODO navigate to profile/calendar
-            <cfabort>
-        </cfif>
-
-        <cfif !structKeyExists(url, "state")> //if not started signup flow
+        <cfif !structKeyExists(url, "state")> <!-- if not started signup flow -->
             <div class="card">
                 <p>Step 1 of 2: Choose your role</p>
                 <h3>Sign Up</h3>
@@ -67,7 +67,7 @@
                             <input type="submit" class="primary-button" value="Continue" />
                         </form>
 
-                        <!-- starts hidden for ux, user shouldnt have to re-enter as a pre-existing user requesting new role --->
+                        <!--- starts hidden for ux, user shouldnt have to re-enter as a pre-existing user requesting new role --->
                         <form id="profileForm" action="/api/signup.cfm" method="post" hidden>
                             <input type="hidden" name="phase" value="create" />
                             <input type="hidden" name="state" value="#url.state#" />

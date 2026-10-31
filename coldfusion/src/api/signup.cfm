@@ -4,15 +4,11 @@ responseBody = {};
 shouldIssueToken = false;
 userId = 0;
 
-if (cgi.request_method != "POST") {
-    responseBody = { message: "Unsupported HTTP method, please try again" };
-} else {
+if (cgi.request_method == "POST") {
     phase = structKeyExists(form, "phase") ? form.phase : "";
     accountType = structKeyExists(form, "state") ? form.state : "";
 
-    if (!accountType == "doctor" && !accountType == "patient") {
-        responseBody = { message: "Role '#accountType#' invalid, please try again" };
-    } else {
+    if (accountType == "doctor" || accountType == "patient") {
         email = form.email;
         password = form.password;
 
@@ -37,9 +33,7 @@ if (cgi.request_method != "POST") {
                 passwordMatches = false;
             }
 
-            if (!passwordMatches) {
-                responseBody = { message: "The email or password is incorrect." };
-            } else {
+            if (passwordMatches) {
                 requestedRole = queryExecute(
                     "SELECT TOP (1) user_id FROM " & accountType & " WHERE user_id = :user_id",
                     { user_id: { value: userId, cfsqltype: "cf_sql_bigint" } },
@@ -97,11 +91,11 @@ if (cgi.request_method != "POST") {
                 shouldIssueToken = true;
                 responseBody = { redirect: "/dashboard.cfm" }; //TODO change to calendar
             } catch (any error) {
-                responseBody = { message: "The account could not be created. Please try again." };
             }
         }
 
         if (shouldIssueToken) {
+            structClear(session);
             session.role = accountType; //session expires with defn' in @Application.cfc
             session.user_id = userId;
         }

@@ -1,12 +1,21 @@
-<cfscript>
-role = "";
+<cfinclude template="templates/auth_wall.cfm" >
 
-if (structKeyExists(session, role)) {
+<cfscript>
+if (structKeyExists(session, "role")) {
     role = session.role;
 }
 
 </cfscript>
 
-<cfoutput>
-    <h1>Placeholder dash for #role# until we get the calendar page</h1>
-</cfoutput>
+<!DOCTYPE html>
+<html>
+    <head>
+        <cfinclude template="templates/sharedHTMLHead.cfm">
+    </head>
+
+    <body>
+        <cfoutput>
+            <h1>Placeholder dash for #role# until we get the calendar page</h1>
+        </cfoutput>
+    </body>
+</html>
