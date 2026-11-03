@@ -19,7 +19,7 @@ component {
             "patient": "user_id",
             "appointment": "appointment_id,jitsi_room_name,start_dtz,end_dtz,meeting_title,doctor_user_id,patient_user_id,has_patient_recording_consent",
             "meeting_notes": "appointment_id,meeting_summary",
-            "prescription": "prescription_id,name,instructions,dosage_amount,dosage_unit",
+            "prescription": "prescription_id,name,instructions,dosage_amount,dosage_unit,total_medication_count,start_datetz,end_datetz,doctor_user_id",
             "medication_reminder": "id,patient_user_id,reminder_dtz,prescription_id"
         ];
     }
@@ -115,6 +115,53 @@ component {
               AND mr.reminder_dtz <  :rangeEnd
             ORDER BY mr.reminder_dtz",
             rangeParams(arguments.userId, arguments.rangeStart, arguments.rangeEnd),
+            {datasource: variables.dsn});
+    }
+
+    // One reminder for the details page, with its full prescription and the prescribing doctor.
+    // Only returns a row if the reminder belongs to this patient.
+    public query function getReminder(required numeric reminderId, required numeric userId) {
+        return queryExecute("
+            SELECT mr.id AS reminder_id,
+                   mr.reminder_dtz,
+                   pr.prescription_id,
+                   pr.name,
+                   pr.dosage_amount,
+                   pr.dosage_unit,
+                   pr.total_medication_count,
+                   pr.start_datetz,
+                   pr.end_datetz,
+                   pr.instructions,
+                   doc.first_name AS doctor_first_name,
+                   doc.last_name  AS doctor_last_name
+            FROM dbo.medication_reminder mr
+            INNER JOIN dbo.prescription pr ON pr.prescription_id = mr.prescription_id
+            LEFT JOIN dbo.[user] doc ON doc.user_id = pr.doctor_user_id
+            WHERE mr.id = :id
+              AND mr.patient_user_id = :uid",
+            {
+                id: {value: arguments.reminderId, cfsqltype: "cf_sql_bigint"},
+                uid: {value: arguments.userId, cfsqltype: "cf_sql_bigint"}
+            },
+            {datasource: variables.dsn});
+    }
+
+    // This patient's other upcoming reminders for the same prescription (not the one being viewed)
+    public query function getOtherReminders(required numeric prescriptionId, required numeric userId, required numeric excludeId) {
+        return queryExecute("
+            SELECT mr.id AS reminder_id, mr.reminder_dtz
+            FROM dbo.medication_reminder mr
+            WHERE mr.prescription_id = :rx
+              AND mr.patient_user_id = :uid
+              AND mr.id <> :excludeId
+              AND mr.reminder_dtz >= :now
+            ORDER BY mr.reminder_dtz",
+            {
+                rx: {value: arguments.prescriptionId, cfsqltype: "cf_sql_bigint"},
+                uid: {value: arguments.userId, cfsqltype: "cf_sql_bigint"},
+                excludeId: {value: arguments.excludeId, cfsqltype: "cf_sql_bigint"},
+                now: {value: now(), cfsqltype: "cf_sql_timestamp"}
+            },
             {datasource: variables.dsn});
     }
 
