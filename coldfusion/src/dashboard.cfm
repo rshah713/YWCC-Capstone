@@ -1,4 +1,6 @@
 <cfinclude template="templates/auth_wall.cfm" >
+<!--- Send logged-in users to the calendar --->
+<cfset location(url="calendar-view/calendar.cfm", addToken=false)>
 
 <cfscript>
 if (structKeyExists(session, "role")) {
