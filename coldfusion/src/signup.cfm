@@ -1,6 +1,6 @@
 <cfscript>
     if(structKeyExists(session, "role") && session.role != "") {
-        location(url="dashboard.cfm", addToken=false);
+        location(url=application.authSuccessRedirect, addToken=false);
     }
 </cfscript>
 
