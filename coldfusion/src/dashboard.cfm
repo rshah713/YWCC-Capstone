@@ -14,6 +14,7 @@ if (structKeyExists(session, "role")) {
     </head>
 
     <body>
+        <cfinclude template="templates/navbar.cfm">
         <cfoutput>
             <h1>Placeholder dash for #role# until we get the calendar page</h1>
         </cfoutput>

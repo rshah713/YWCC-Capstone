@@ -1,10 +1,20 @@
-<cfset dsn = "medical_management_app">
+<!--- Auth: redirect unsigned-in visitors to sign-in --->
+<cfinclude template="templates/auth_wall.cfm">
 
+<!--- Doctor-only: patients and any other role go back to their dashboard --->
+<cfscript>
+    if (session.role NEQ "doctor") {
+        location(url="dashboard.cfm", addToken=false);
+    }
+</cfscript>
 
 <cfset message = "">
 
 <cfif structKeyExists(form, "submitted")>
     <cfset errors = []>
+    <cfif NOT len(trim(form.patient_user_id)) OR NOT isValid("integer", form.patient_user_id)>
+        <cfset arrayAppend(errors, "Please select a patient.")>
+    </cfif>
     <cfif NOT len(trim(form.name))>
         <cfset arrayAppend(errors, "Medication name is required.")>
     </cfif>
@@ -31,7 +41,7 @@
     <cfif NOT arrayLen(errors)>
     <cftry>
         <cftransaction>
-            <cfquery datasource="#dsn#">
+            <cfquery datasource="medical_management_app">
                 INSERT INTO prescription (
                     prescription_id,
                     name,
@@ -47,19 +57,19 @@
                 SELECT ISNULL(MAX(prescription_id), 0) + 1,
                     <cfqueryparam value="#form.name#" cfsqltype="cf_sql_varchar">,
                     <cfqueryparam value="#form.instructions#" cfsqltype="cf_sql_varchar">,
-                    <cfqueryparam value="#form.dosage_amount#" cfsqltype="cf_sql_decimal">,
+                    <cfqueryparam value="#form.dosage_amount#" cfsqltype="cf_sql_decimal" scale="2">,
                     <cfqueryparam value="#form.dosage_unit#" cfsqltype="cf_sql_varchar">,
                     0,
                     TODATETIMEOFFSET(CAST(<cfqueryparam value="#form.start_date#" cfsqltype="cf_sql_varchar"> AS datetime2), 0),
                     TODATETIMEOFFSET(CAST(<cfqueryparam value="#form.end_date#" cfsqltype="cf_sql_varchar"> AS datetime2), 0),
-                    2,
+                    <cfqueryparam value="#session.user_id#" cfsqltype="cf_sql_bigint">,
                     <cfqueryparam value="#form.patient_user_id#" cfsqltype="cf_sql_bigint">
                 FROM prescription WITH (UPDLOCK, HOLDLOCK)
             </cfquery>
         </cftransaction>
         <cfset message = "Prescription saved.">
     <cfcatch type="database">
-        <cfset message = "Error: #cfcatch.message# #cfcatch.detail#">
+        <cfset message = "Something went wrong saving the prescription. Please try again.">
     </cfcatch>
     </cftry>
     <cfelse>
@@ -67,99 +77,87 @@
     </cfif>
 </cfif>
 
+<!--- Load all patients for the dropdown --->
+<cfquery name="patients" datasource="medical_management_app">
+    SELECT p.user_id, u.first_name, u.last_name
+    FROM dbo.patient p
+    INNER JOIN dbo.[user] u ON u.user_id = p.user_id
+    ORDER BY u.last_name, u.first_name
+</cfquery>
+
 <!DOCTYPE html>
 <html>
 <head>
+    <cfinclude template="templates/sharedHTMLHead.cfm">
     <title>Prescription Entry</title>
 </head>
 <body>
 
-<div>
-    <span>[Logo]</span>
-    <strong>[Company Title]</strong> - Medication Management System
-    <span style="float:right;">Doctor workspace &nbsp; [User Icon]</span>
-</div>
-
-<hr>
-
-<nav style="display:flex; justify-content:space-evenly; text-align:center;">
-    <a href="#">My Profile</a>
-    <a href="#">Patient Search</a>
-    <strong>Prescription Entry</strong>
-    <a href="#">Calendar / Telehealth</a>
-</nav>
-
-<hr>
-
-<h1>Prescription Entry</h1>
+<cfinclude template="templates/navbar.cfm">
 
 <cfoutput>
-<cfif message NEQ ""><p style="color:red;">#message#</p></cfif>
+<div class="page-content">
+    <h1>Prescription Entry</h1>
 
-<form method="post">
-    <input type="hidden" name="submitted" value="1">
+    <cfif message NEQ ""><p class="form-message">#encodeForHTML(message)#</p></cfif>
 
-    <p>
-        <label>Patient<br>
-        <select name="patient_user_id">
-            <option value="1">test test</option>
-        </select>
-        </label>
-    </p>
+    <form method="post">
+        <input type="hidden" name="submitted" value="1">
 
-    <p>
-        <label>Medication name<br>
-        <input type="text" name="name" value="" required>
-        </label>
-    </p>
+        <p>
+            <label>Patient<br>
+            <select name="patient_user_id">
+                <cfloop query="patients">
+                    <option value="#patients.user_id#"
+                        <cfif structKeyExists(form, "patient_user_id") AND form.patient_user_id EQ patients.user_id>selected</cfif>
+                    >#encodeForHTML(patients.last_name & ", " & patients.first_name)#</option>
+                </cfloop>
+            </select>
+            </label>
+        </p>
 
-    <p>
-        <label>Dosage amount<br>
-        <input type="text" name="dosage_amount" value="0" required>
-        </label>
-    </p>
+        <p>
+            <label>Medication name<br>
+            <input type="text" name="name" value="#encodeForHTML(structKeyExists(form, 'name') ? form.name : '')#" required>
+            </label>
+        </p>
 
-    <p>
-        <label>Dosage unit (e.g. mg, tablet)<br>
-        <input type="text" name="dosage_unit" value="tablet" required>
-        </label>
-    </p>
+        <p>
+            <label>Dosage amount<br>
+            <input type="text" name="dosage_amount" value="#encodeForHTML(structKeyExists(form, 'dosage_amount') ? form.dosage_amount : '0')#" required>
+            </label>
+        </p>
 
-    <p>
-        <label>Instructions<br>
-        <textarea name="instructions" rows="3" cols="40" required></textarea>
-        </label>
-    </p>
+        <p>
+            <label>Dosage unit (e.g. mg, tablet)<br>
+            <input type="text" name="dosage_unit" value="#encodeForHTML(structKeyExists(form, 'dosage_unit') ? form.dosage_unit : 'tablet')#" required>
+            </label>
+        </p>
 
-    <p>
-        <label>Start date<br>
-        <input type="date" name="start_date" value="#dateFormat(now(), 'yyyy-mm-dd')#" required>
-        </label>
-    </p>
+        <p>
+            <label>Instructions<br>
+            <textarea name="instructions" rows="3" cols="40" required>#encodeForHTML(structKeyExists(form, 'instructions') ? form.instructions : '')#</textarea>
+            </label>
+        </p>
 
-    <p>
-        <label>End date<br>
-        <input type="date" name="end_date" value="" required>
-        </label>
-    </p>
+        <p>
+            <label>Start date<br>
+            <input type="date" name="start_date" value="#encodeForHTML(structKeyExists(form, 'start_date') ? form.start_date : dateFormat(now(), 'yyyy-mm-dd'))#" required>
+            </label>
+        </p>
 
-    <p>
-        <input type="submit" value="Submit">
-    </p>
-</form>
+        <p>
+            <label>End date<br>
+            <input type="date" name="end_date" value="#encodeForHTML(structKeyExists(form, 'end_date') ? form.end_date : '')#" required>
+            </label>
+        </p>
+
+        <p>
+            <input type="submit" value="Submit">
+        </p>
+    </form>
+</div>
 </cfoutput>
-
-
-<!--- TEMP: debug dump, remove before final commit --->
-<cfquery name="debugRx" datasource="#dsn#">
-    SELECT TOP 5 prescription_id, name, dosage_amount, dosage_unit,
-           patient_user_id, doctor_user_id,
-           CAST(start_datetz AS date) AS start_date,
-           CAST(end_datetz AS date) AS end_date
-    FROM prescription
-    ORDER BY prescription_id DESC
-</cfquery>
-<cfdump var="#debugRx#" label="Last 5 prescriptions">
 
 </body>
 </html>

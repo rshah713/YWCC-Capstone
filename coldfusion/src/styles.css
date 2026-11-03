@@ -22,3 +22,46 @@ body {
     height: 100%;
     width: auto;
 }
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+}
+
+.nav-brand:hover {
+    text-decoration: underline;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    text-decoration: none;
+    color: inherit;
+    font-weight: bold;
+}
+
+.nav-link:hover {
+    text-decoration: underline;
+}
+
+.nav-portal-label {
+    margin-left: auto;
+    margin-top: 0;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    font-size: 0.85rem;
+    text-transform: capitalize;
+}
+
+.page-content {
+    padding: 1rem 2rem;
+}
+
+.form-message {
+    color: red;
+}
