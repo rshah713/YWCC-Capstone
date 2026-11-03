@@ -1,7 +1,6 @@
 /**
  * Reads calendar data from the database (read-only).
  * The connection itself is set up in coldfusion/.cfconfig.json; here we only use its name.
- * CalendarTestData.cfc has the same functions but reads the JSON test file instead.
  */
 component {
 

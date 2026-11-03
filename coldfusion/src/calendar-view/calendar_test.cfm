@@ -1,11 +1,10 @@
 <!---
   Read-only checks for the calendar. Nothing in the database is changed.
   1. The database connects.
-  2. Every table and column CalendarData.cfc uses exists.
+  2. Every table and column calendar_data.cfc uses exists.
   3. For one user and date range, the calendar returns the same number of rows as the tables.
-  4. The JSON test file version returns the same columns as the database version.
 --->
-<cfset db = new CalendarData()>
+<cfset db = new calendar_data()>
 <cfset dsn = db.getDatasource()>
 <cfset results = []>
 
@@ -30,7 +29,7 @@
 </cftry>
 <cfset connected = results[1].passed>
 
-<!--- 2. Tables and columns: compare CalendarData's list with what the database really has --->
+<!--- 2. Tables and columns: compare calendar_data's list with what the database really has --->
 <cfif connected>
     <cfset needed = db.requiredColumns()>
     <cfloop collection="#needed#" item="tbl">
@@ -87,25 +86,6 @@
     <cfset calendarRows = db.getReminders(url.user_id, rangeStart, rangeEnd).recordCount>
     <cfset check("Medication reminders: calendar rows match table rows",
         qPlainR.n EQ calendarRows, "Table: #qPlainR.n#, calendar: #calendarRows#")>
-</cfif>
-
-<!--- 4. Test file vs. database: both versions must return the same columns (works even with no data) --->
-<cfset testData = new CalendarTestData()>
-<cfif connected AND testData.isAvailable()>
-    <cfset today = createDate(year(now()), month(now()), day(now()))>
-    <cfset tomorrow = dateAdd("d", 1, today)>
-    <cfset pairs = [
-        {name: "person", fromDb: db.getPerson("patient", 0), fromFile: testData.getPerson("patient", 0)},
-        {name: "appointments", fromDb: db.getAppointments("patient", 0, today, tomorrow), fromFile: testData.getAppointments("patient", 0, today, tomorrow)},
-        {name: "reminders", fromDb: db.getReminders(0, today, tomorrow), fromFile: testData.getReminders(0, today, tomorrow)}
-    ]>
-    <cfloop array="#pairs#" item="p">
-        <cfset dbCols = listSort(lCase(p.fromDb.columnList), "text")>
-        <cfset fileCols = listSort(lCase(p.fromFile.columnList), "text")>
-        <cfset check("Test file matches database: #p.name#", dbCols EQ fileCols,
-            dbCols EQ fileCols ? "Same columns" : "Database: #dbCols# / Test file: #fileCols#",
-            replace(dbCols, ",", ", ", "all"))>
-    </cfloop>
 </cfif>
 
 <!doctype html>
