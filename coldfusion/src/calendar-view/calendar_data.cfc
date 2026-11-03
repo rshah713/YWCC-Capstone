@@ -14,7 +14,7 @@ component {
     // Every table and column the queries below use. calendar_test.cfm checks they exist.
     public struct function requiredColumns() {
         return [
-            "user": "user_id,first_name,last_name",
+            "user": "user_id,first_name,last_name,email,date_of_birth,gender",
             "doctor": "user_id",
             "patient": "user_id",
             "appointment": "appointment_id,jitsi_room_name,start_dtz,end_dtz,meeting_title,doctor_user_id,patient_user_id,has_patient_recording_consent",
@@ -61,6 +61,39 @@ component {
               AND a.start_dtz <  :rangeEnd
             ORDER BY a.start_dtz",
             rangeParams(arguments.userId, arguments.rangeStart, arguments.rangeEnd),
+            {datasource: variables.dsn});
+    }
+
+    // One appointment for the details page, with the other person's info and the meeting summary.
+    // Only returns a row if the appointment belongs to this user, so changing the id in the URL
+    // can't show someone else's appointment.
+    public query function getAppointment(required numeric appointmentId, required string role, required numeric userId) {
+        var isDoctor = roleIs(arguments.role, "doctor");
+        var myCol = isDoctor ? "a.doctor_user_id" : "a.patient_user_id";
+        var otherCol = isDoctor ? "a.patient_user_id" : "a.doctor_user_id";
+        return queryExecute("
+            SELECT a.appointment_id,
+                   a.meeting_title,
+                   a.start_dtz,
+                   a.end_dtz,
+                   a.jitsi_room_name,
+                   a.has_patient_recording_consent,
+                   other.user_id       AS other_user_id,
+                   other.first_name    AS other_first_name,
+                   other.last_name     AS other_last_name,
+                   other.email         AS other_email,
+                   other.date_of_birth AS other_date_of_birth,
+                   other.gender        AS other_gender,
+                   mn.meeting_summary
+            FROM dbo.appointment a
+            INNER JOIN dbo.[user] other ON other.user_id = #otherCol#
+            LEFT JOIN dbo.meeting_notes mn ON mn.appointment_id = a.appointment_id
+            WHERE a.appointment_id = :id
+              AND #myCol# = :uid",
+            {
+                id: {value: arguments.appointmentId, cfsqltype: "cf_sql_bigint"},
+                uid: {value: arguments.userId, cfsqltype: "cf_sql_bigint"}
+            },
             {datasource: variables.dsn});
     }
 
