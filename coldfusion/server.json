@@ -1,19 +1,22 @@
 {
-    "name": "medical_management_app",
-    "openBrowser": true,
-    "web": {
-        "http": {
-            "port": "${PORT:9091}"
+    "name":"medical_management_app",
+    "openBrowser":true,
+    "web":{
+        "http":{
+            "port":"${PORT:9091}"
         },
-        "webroot": "src"
+        "webroot":"src"
     },
-    "cfconfig": {
-        "file": ".cfconfig.json"
+    "cfconfig":{
+        "file":".cfconfig.json"
     },
-    "app": {
-        "cfengine": "adobe@2025"
+    "app":{
+        "cfengine":"adobe@2025"
     },
-    "jvm": {
-        "javaVersion": "openjdk21"
+    "jvm":{
+        "javaVersion":"openjdk21"
+    },
+    "scripts":{
+        "onServerInitialInstall":"cfpm install sqlserver"
     }
 }
