@@ -1,23 +1,16 @@
+<!--- Must be logged in --->
+<cfinclude template="../templates/auth_wall.cfm">
 
-<cfset dsn = "medical_management_app">
-
-<cfparam name="url.patientUserId" default="1">
-<cfif NOT isValid("integer", url.patientUserId)>
-    <cfset url.patientUserId = 1>
+<!--- Must be logged in as a patient --->
+<cfif NOT structKeyExists(session, "role") OR session.role NEQ "patient" OR NOT structKeyExists(session, "user_id")>
+    <cflocation url="/dashboard.cfm" addtoken="false">
 </cfif>
-<cfset patientUserId = url.patientUserId>
 
-<cfset genderOptions = ["Female", "Male", "Non-binary", "Other", "Prefer not to say"]>
-<cfset raceOptions = [
-    "American Indian or Alaska Native",
-    "Asian",
-    "Black or African American",
-    "Native Hawaiian or Pacific Islander",
-    "White",
-    "Two or more races",
-    "Other",
-    "Prefer not to say"
-]>
+<cfset dsn = application.datasourceName>
+<cfset patientUserId = session.user_id>
+
+<!--- Field limits match the signup form --->
+<cfset maxLen = {firstName: 20, lastName: 30, email: 255, gender: 20, race: 25}>
 
 <cfset errors = []>
 <cfset successMessage = "">
@@ -44,8 +37,29 @@
     <cfelseif NOT isDate(dob) OR parseDateTime(dob) GT now()>
         <cfset arrayAppend(errors, "Enter a valid date of birth that is not in the future.")>
     </cfif>
-    <cfif NOT arrayFind(genderOptions, gender)><cfset arrayAppend(errors, "Choose a gender option.")></cfif>
-    <cfif NOT arrayFind(raceOptions, race)><cfset arrayAppend(errors, "Choose a race option.")></cfif>
+    <cfif NOT len(gender)><cfset arrayAppend(errors, "Gender is required.")></cfif>
+    <cfif NOT len(race)><cfset arrayAppend(errors, "Race is required.")></cfif>
+
+    <!--- Keep values within the same limits as the signup form --->
+    <cfset submitted = {firstName: firstName, lastName: lastName, email: email, gender: gender, race: race}>
+    <cfloop collection="#maxLen#" item="fieldName">
+        <cfif len(submitted[fieldName]) GT maxLen[fieldName]>
+            <cfset arrayAppend(errors, "#fieldName# must be #maxLen[fieldName]# characters or fewer.")>
+        </cfif>
+    </cfloop>
+
+    <!--- Email is used to sign in, so it must not belong to another account --->
+    <cfif NOT arrayLen(errors)>
+        <cfquery name="emailTaken" datasource="#dsn#">
+            SELECT TOP (1) user_id
+            FROM [user]
+            WHERE email = <cfqueryparam value="#email#" cfsqltype="cf_sql_varchar">
+              AND user_id <> <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
+        </cfquery>
+        <cfif emailTaken.recordCount>
+            <cfset arrayAppend(errors, "That email is already used by another account.")>
+        </cfif>
+    </cfif>
 
     <cfif NOT arrayLen(errors)>
         <cftry>
@@ -64,7 +78,7 @@
             <cfif updateResult.recordCount EQ 1>
                 <cfset successMessage = "Your information has been saved.">
             <cfelse>
-                <cfset arrayAppend(errors, "No patient was found with ID #patientUserId#, so nothing was saved.")>
+                <cfset arrayAppend(errors, "Your patient record was not found, so nothing was saved.")>
             </cfif>
             <cfcatch type="database">
                 <cfset arrayAppend(errors, "The database could not save your changes: #cfcatch.message# #cfcatch.detail#")>
@@ -101,20 +115,11 @@
 <head>
     <meta charset="utf-8">
     <title>My Profile</title>
+    <cfinclude template="../templates/sharedHTMLHead.cfm">
 </head>
 <body>
 
-    <header>
-        <strong>[Company Title]</strong> - Medication Management System
-        <nav>
-            <a href="profile.cfm?patientUserId=#patientUserId#"><strong>My Profile</strong></a> |
-            <a href="prescriptions.cfm?patientUserId=#patientUserId#">My Prescriptions</a> |
-            <a href="reminders.cfm?patientUserId=#patientUserId#">Reminders</a> |
-            <a href="##">Calendar / Telehealth</a>
-        </nav>
-    </header>
-
-    <hr>
+    <cfinclude template="../templates/navbar.cfm">
 
     <h1>My Profile</h1>
 
@@ -132,21 +137,21 @@
     </cfif>
 
     <cfif NOT patient.recordCount>
-        <p>No patient was found with ID #encodeForHTML(patientUserId)#.</p>
+        <p>Your patient record could not be found. Please sign out and sign in again.</p>
     <cfelse>
-        <form method="post" action="profile.cfm?patientUserId=#patientUserId#">
+        <form method="post" action="profile.cfm">
             <h2>Personal information</h2>
             <p>* Required fields</p>
 
             <p>
                 <label for="firstName">First name *</label><br>
-                <input type="text" id="firstName" name="firstName" required
+                <input type="text" id="firstName" name="firstName" required maxlength="#maxLen.firstName#"
                        value="#encodeForHTMLAttribute(shown.firstName)#">
             </p>
 
             <p>
                 <label for="lastName">Last name *</label><br>
-                <input type="text" id="lastName" name="lastName" required
+                <input type="text" id="lastName" name="lastName" required maxlength="#maxLen.lastName#"
                        value="#encodeForHTMLAttribute(shown.lastName)#">
             </p>
 
@@ -160,26 +165,20 @@
 
             <p>
                 <label for="email">Email *</label><br>
-                <input type="email" id="email" name="email" required size="40"
+                <input type="email" id="email" name="email" required size="40" maxlength="#maxLen.email#"
                        value="#encodeForHTMLAttribute(shown.email)#">
             </p>
 
             <p>
-                <label for="gender">Gender</label><br>
-                <select id="gender" name="gender">
-                    <cfloop array="#genderOptions#" item="opt">
-                        <option value="#encodeForHTMLAttribute(opt)#" <cfif opt EQ shown.gender>selected</cfif>>#encodeForHTML(opt)#</option>
-                    </cfloop>
-                </select>
+                <label for="gender">Gender *</label><br>
+                <input type="text" id="gender" name="gender" required maxlength="#maxLen.gender#"
+                       value="#encodeForHTMLAttribute(shown.gender)#">
             </p>
 
             <p>
-                <label for="race">Race</label><br>
-                <select id="race" name="race">
-                    <cfloop array="#raceOptions#" item="opt">
-                        <option value="#encodeForHTMLAttribute(opt)#" <cfif opt EQ shown.race>selected</cfif>>#encodeForHTML(opt)#</option>
-                    </cfloop>
-                </select>
+                <label for="race">Race *</label><br>
+                <input type="text" id="race" name="race" required maxlength="#maxLen.race#"
+                       value="#encodeForHTMLAttribute(shown.race)#">
             </p>
 
             <p>
@@ -194,7 +193,7 @@
     <script>
         // Cancel reloads the page so the saved values come back
         document.getElementById("cancelBtn")?.addEventListener("click", function () {
-            window.location.href = "profile.cfm?patientUserId=#patientUserId#";
+            window.location.href = "profile.cfm";
         });
 
         // Show the age calculated from the date of birth (age is not stored in the database)

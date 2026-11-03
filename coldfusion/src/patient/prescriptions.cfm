@@ -1,9 +1,13 @@
+<!--- Must be logged in --->
+<cfinclude template="../templates/auth_wall.cfm">
 
-<cfset dsn = "medical_management_app">
+<!--- Must be logged in as a patient --->
+<cfif NOT structKeyExists(session, "role") OR session.role NEQ "patient" OR NOT structKeyExists(session, "user_id")>
+    <cflocation url="/dashboard.cfm" addtoken="false">
+</cfif>
 
-<cfparam name="url.patientUserId" default="1">
-<cfif NOT isValid("integer", url.patientUserId)><cfset url.patientUserId = 1></cfif>
-<cfset patientUserId = url.patientUserId>
+<cfset dsn = application.datasourceName>
+<cfset patientUserId = session.user_id>
 
 <cfparam name="url.tab" default="active">
 <cfif NOT listFindNoCase("active,past", url.tab)><cfset url.tab = "active"></cfif>
@@ -67,26 +71,17 @@
 <head>
     <meta charset="utf-8">
     <title>My Prescriptions</title>
+    <cfinclude template="../templates/sharedHTMLHead.cfm">
 </head>
 <body>
 
-    <header>
-        <strong>[Company Title]</strong> - Medication Management System
-        <nav>
-            <a href="profile.cfm?patientUserId=#patientUserId#">My Profile</a> |
-            <a href="prescriptions.cfm?patientUserId=#patientUserId#"><strong>My Prescriptions</strong></a> |
-            <a href="reminders.cfm?patientUserId=#patientUserId#">Reminders</a> |
-            <a href="##">Calendar / Telehealth</a>
-        </nav>
-    </header>
-
-    <hr>
+    <cfinclude template="../templates/navbar.cfm">
 
     <h1>My Prescriptions</h1>
     <p>Review your prescriptions, instructions and medication schedule.</p>
 
     <cfif NOT patient.recordCount>
-        <p>No patient was found with ID #encodeForHTML(patientUserId)#.</p>
+        <p>Your patient record could not be found. Please sign out and sign in again.</p>
     <cfelse>
         <p>Patient: #encodeForHTML(patient.first_name & " " & patient.last_name)#</p>
 
@@ -94,13 +89,13 @@
             <cfif tab EQ "active">
                 <strong>Active (#activeRx.recordCount#)</strong>
             <cfelse>
-                <a href="prescriptions.cfm?patientUserId=#patientUserId#&tab=active">Active (#activeRx.recordCount#)</a>
+                <a href="prescriptions.cfm?tab=active">Active (#activeRx.recordCount#)</a>
             </cfif>
             |
             <cfif tab EQ "past">
                 <strong>Past (#pastRx.recordCount#)</strong>
             <cfelse>
-                <a href="prescriptions.cfm?patientUserId=#patientUserId#&tab=past">Past (#pastRx.recordCount#)</a>
+                <a href="prescriptions.cfm?tab=past">Past (#pastRx.recordCount#)</a>
             </cfif>
         </p>
 
@@ -127,9 +122,9 @@
                             <td>Dr. #encodeForHTML(shownRx.doctor_first_name & " " & shownRx.doctor_last_name)#</td>
                             <td>#dateFormat(shownRx.start_date, "mmm d, yyyy")# - #dateFormat(shownRx.end_date, "mmm d, yyyy")#</td>
                             <td>
-                                <a href="prescriptions.cfm?patientUserId=#patientUserId#&tab=#tab#&prescriptionId=#shownRx.prescription_id#">View details</a>
+                                <a href="prescriptions.cfm?tab=#tab#&prescriptionId=#shownRx.prescription_id#">View details</a>
                                 <cfif tab EQ "active">
-                                    | <a href="reminders.cfm?patientUserId=#patientUserId#&prescriptionId=#shownRx.prescription_id#">Set Reminder</a>
+                                    | <a href="reminders.cfm?prescriptionId=#shownRx.prescription_id#">Set Reminder</a>
                                 </cfif>
                             </td>
                         </tr>
@@ -152,7 +147,7 @@
             <h3>Instructions</h3>
             <p>#encodeForHTML(selected.instructions)#</p>
             <cfif selected.status EQ "Active">
-                <p><a href="reminders.cfm?patientUserId=#patientUserId#&prescriptionId=#selected.prescription_id#">Set Reminder</a></p>
+                <p><a href="reminders.cfm?prescriptionId=#selected.prescription_id#">Set Reminder</a></p>
             </cfif>
         </cfif>
     </cfif>

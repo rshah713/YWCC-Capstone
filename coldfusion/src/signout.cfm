@@ -1,0 +1,9 @@
+<cfscript>
+    if (cgi.request_method == "POST") {
+        sessionInvalidate();
+        location(url="/signin.cfm", addToken=false);
+    }
+
+    // Opened directly (GET): go back into the app
+    location(url="/dashboard.cfm", addToken=false);
+</cfscript>

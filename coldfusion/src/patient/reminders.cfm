@@ -1,10 +1,14 @@
+<!--- Must be logged in --->
+<cfinclude template="../templates/auth_wall.cfm">
 
-<cfset dsn = "medical_management_app">
+<!--- Must be logged in as a patient --->
+<cfif NOT structKeyExists(session, "role") OR session.role NEQ "patient" OR NOT structKeyExists(session, "user_id")>
+    <cflocation url="/dashboard.cfm" addtoken="false">
+</cfif>
 
-<cfparam name="url.patientUserId" default="1">
-<cfif NOT isValid("integer", url.patientUserId)><cfset url.patientUserId = 1></cfif>
-<cfset patientUserId = url.patientUserId>
-<cfset baseUrl = "reminders.cfm?patientUserId=#patientUserId#">
+<cfset dsn = application.datasourceName>
+<cfset patientUserId = session.user_id>
+<cfset baseUrl = "reminders.cfm">
 
 <cfparam name="url.msg" default="">
 <cfset messages = {
@@ -40,7 +44,7 @@
                       AND patient_user_id = <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
                 </cfquery>
                 <cfif deleteResult.recordCount EQ 1>
-                    <cflocation url="#baseUrl#&msg=deleted" addtoken="false">
+                    <cflocation url="#baseUrl#?msg=deleted" addtoken="false">
                 </cfif>
                 <cfset arrayAppend(errors, "That reminder was not found, so nothing was deleted.")>
                 <cfcatch type="database">
@@ -96,7 +100,7 @@
                             FROM medication_reminder WITH (UPDLOCK, HOLDLOCK)
                         </cfquery>
                     </cftransaction>
-                    <cflocation url="#baseUrl#&msg=created" addtoken="false">
+                    <cflocation url="#baseUrl#?msg=created" addtoken="false">
                 <cfelse>
                     <cfquery datasource="#dsn#" result="updateResult">
                         UPDATE medication_reminder
@@ -107,7 +111,7 @@
                           AND patient_user_id = <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
                     </cfquery>
                     <cfif updateResult.recordCount EQ 1>
-                        <cflocation url="#baseUrl#&msg=updated" addtoken="false">
+                        <cflocation url="#baseUrl#?msg=updated" addtoken="false">
                     </cfif>
                     <cfset arrayAppend(errors, "That reminder was not found, so nothing was updated.")>
                 </cfif>
@@ -182,24 +186,15 @@
 <head>
     <meta charset="utf-8">
     <title>Reminders</title>
+    <cfinclude template="../templates/sharedHTMLHead.cfm">
 </head>
 <body>
 
-    <header>
-        <strong>[Company Title]</strong> - Medication Management System
-        <nav>
-            <a href="profile.cfm?patientUserId=#patientUserId#">My Profile</a> |
-            <a href="prescriptions.cfm?patientUserId=#patientUserId#">My Prescriptions</a> |
-            <a href="#baseUrl#"><strong>Reminders</strong></a> |
-            <a href="##">Calendar / Telehealth</a>
-        </nav>
-    </header>
-
-    <hr>
+    <cfinclude template="../templates/navbar.cfm">
 
     <cfif NOT patient.recordCount>
         <h1>Reminders</h1>
-        <p>No patient was found with ID #encodeForHTML(patientUserId)#.</p>
+        <p>Your patient record could not be found. Please sign out and sign in again.</p>
     <cfelse>
 
         <h1>#isEditing ? "Edit Reminder" : "Create Reminder"#</h1>
@@ -222,7 +217,7 @@
         <!--- ===== Reminder form (create or edit) ===== --->
         <cfif NOT activeRx.recordCount>
             <p>You have no active prescriptions, so you can't create a reminder yet.
-               <a href="prescriptions.cfm?patientUserId=#patientUserId#">View your prescriptions</a>.</p>
+               <a href="prescriptions.cfm">View your prescriptions</a>.</p>
         <cfelse>
             <form method="post" action="#baseUrl#" id="reminderForm">
                 <h2>Reminder information</h2>
@@ -288,7 +283,7 @@
                             <td>#dateFormat(upcoming.reminder_date, "mmm d, yyyy")#</td>
                             <td>#formatTime(upcoming.reminder_time)#</td>
                             <td>
-                                <a href="#baseUrl#&edit=#upcoming.id#">Edit</a>
+                                <a href="#baseUrl#?edit=#upcoming.id#">Edit</a>
                                 <form method="post" action="#baseUrl#" class="deleteForm" style="display:inline">
                                     <input type="hidden" name="formAction" value="delete">
                                     <input type="hidden" name="reminderId" value="#upcoming.id#">
