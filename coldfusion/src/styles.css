@@ -22,3 +22,11 @@ body {
     height: 100%;
     width: auto;
 }
+
+.page-content {
+    padding: 1rem 2rem;
+}
+
+.form-message {
+    color: red;
+}
