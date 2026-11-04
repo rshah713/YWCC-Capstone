@@ -16,7 +16,7 @@
                 | <a href="/patient/prescriptions.cfm">My Prescriptions</a>
                 | <a href="/patient/reminders.cfm">Reminders</a>
             <cfelseif session.role EQ "doctor">
-                <!--- Doctor links --->
+                <!--- Doctor links: add doctor pages here (e.g. Patient Search, Prescription Entry) --->
                 | <a href="/prescription-entry.cfm">Prescription Entry</a>
             </cfif>
         </nav>

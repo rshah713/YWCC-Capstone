@@ -1,5 +1,5 @@
 {
-    "name":"test",
+    "name":"medical_management_app",
     "openBrowser":true,
     "web":{
         "http":{

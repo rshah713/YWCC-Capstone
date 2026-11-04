@@ -9,24 +9,17 @@ component {
     
     this.serialization.preserveCaseForStructKey = true;
 
-    // CommandBox installs jwt-cfml outside the src webroot
-    // This makes it accessible in the normal namespace
-    this.mappings["/jwtcfml"] = expandPath("../modules/jwtcfml");
-
     public boolean function onApplicationStart() {
         application.softwareName = this.name;
         application.datasourceName = this.datasource;
         application.logoPath = this.logoPath;
         application.hostName = this.name;
         application.environmentSlug = server.system.environment.APP_ENV_SLUG;
-
+        
         //uiux logic
-        application.authSuccessRedirect = "calendar-view/calendar.cfm";
-
-        // letting cf do session management
-        // application.jwtSecretKey = server.system.environment.JWT_SECRET_KEY;
-        // application.jwtInstance = new jwtcfml.models.jwt();
+        application.authSuccessRedirect = "calendar-view/calendar.cfm"
         
         return true;
     }
+
 }
