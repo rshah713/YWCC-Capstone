@@ -1,10 +1,10 @@
 <!--- Auth: redirect unsigned-in visitors to sign-in --->
-<cfinclude template="templates/auth_wall.cfm">
+<cfinclude template="../templates/auth_wall.cfm">
 
 <!--- Doctor-only: patients and any other role go to the post-login page --->
 <cfscript>
     if (session.role NEQ "doctor") {
-        location(url=application.authSuccessRedirect, addToken=false);
+        location(url="/" & application.authSuccessRedirect, addToken=false);
     }
 </cfscript>
 
@@ -88,12 +88,12 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <cfinclude template="templates/sharedHTMLHead.cfm">
+    <cfinclude template="../templates/sharedHTMLHead.cfm">
     <title>Prescription Entry</title>
 </head>
 <body>
 
-<cfinclude template="templates/navbar.cfm">
+<cfinclude template="../templates/navbar.cfm">
 
 <cfoutput>
 <div class="page-content">
