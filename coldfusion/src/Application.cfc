@@ -17,12 +17,13 @@ component {
         application.softwareName = this.name;
         application.datasourceName = this.datasource;
         application.logoPath = this.logoPath;
-        application.hostName = this.name;
         application.environmentSlug = server.system.environment.APP_ENV_SLUG;
         
-        // letting cf do session management
-        // application.jwtSecretKey = server.system.environment.JWT_SECRET_KEY;
-        // application.jwtInstance = new jwtcfml.models.jwt();
+        application.jitsiHost = server.system.environment.JITSI_HOSTNAME;
+        
+        // using jwt for jitsi authentication
+        application.jwtSecretKey = server.system.environment.JWT_APP_SECRET;
+        application.jwtInstance = new jwtcfml.models.jwt();
         
         return true;
     }

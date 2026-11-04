@@ -68,13 +68,13 @@ services:
             - ENABLE_AUDIO_PROCESSING
             - ENABLE_AUDIO_TRANSLATION
             - ENABLE_AUTOMATIC_GAIN_CONTROL
-            - ENABLE_AUTH
+            - ENABLE_AUTH=1
             - ENABLE_AUTH_DOMAIN
             - ENABLE_BREAKOUT_ROOMS
             - ENABLE_CALENDAR
             - ENABLE_E2EPING
             - ENABLE_FILE_RECORDING_SHARING
-            - ENABLE_GUESTS
+            - ENABLE_GUESTS=0
             - ENABLE_HSTS
             - ENABLE_HTTP_REDIRECT
             - ENABLE_ICE_RESTART
@@ -230,14 +230,14 @@ services:
             - ${CONFIG}/storage/prosody:/var/lib/prosody:Z
             - ${CONFIG}/prosody/custom-ca:/usr/local/share/ca-certificates:ro,z
         environment:
-            - AUTH_TYPE
+            - AUTH_TYPE=jwt
             - DISABLE_POLLS
             - ENABLE_AUDIO_TRANSLATION
-            - ENABLE_AUTH
+            - ENABLE_AUTH=1
             - ENABLE_AV_MODERATION
             - ENABLE_BREAKOUT_ROOMS
             - ENABLE_END_CONFERENCE
-            - ENABLE_GUESTS
+            - ENABLE_GUESTS=0
             - ENABLE_IPV6
             - ENABLE_LOBBY
             - ENABLE_RECORDING
@@ -269,12 +269,12 @@ services:
             - JIGASI_XMPP_PASSWORD
             - JVB_AUTH_USER
             - JVB_AUTH_PASSWORD
-            - JWT_APP_ID
+            - JWT_APP_ID=medmanage
             - JWT_APP_SECRET
-            - JWT_ACCEPTED_ISSUERS
-            - JWT_ACCEPTED_AUDIENCES
+            - JWT_ACCEPTED_ISSUERS=medmanage
+            - JWT_ACCEPTED_AUDIENCES=jitsi
             - JWT_ASAP_KEYSERVER
-            - JWT_ALLOW_EMPTY
+            - JWT_ALLOW_EMPTY=0
             - JWT_AUTH_TYPE
             - JWT_ENABLE_DOMAIN_VERIFICATION
             - JWT_SIGN_TYPE
@@ -359,8 +359,8 @@ services:
             - XMPP_INTERNAL_MUC_DOMAIN
             - XMPP_LOBBY_MUC_MODULES
             - XMPP_MODULES
-            - XMPP_MUC_MODULES
-            - XMPP_MUC_CONFIGURATION
+            - XMPP_MUC_MODULES=token_affiliation
+            - "XMPP_MUC_CONFIGURATION=wait_for_host_disable_auto_owners = true"
             - XMPP_INTERNAL_MUC_MODULES
             - XMPP_HIDDEN_DOMAIN
             - XMPP_PORT
@@ -388,11 +388,11 @@ services:
         labels:
             service: "jitsi-jicofo"
         environment:
-            - AUTH_TYPE
+            - AUTH_TYPE=jwt
             - BRIDGE_AVG_PARTICIPANT_STRESS
             - BRIDGE_STRESS_THRESHOLD
-            - ENABLE_AUTH
-            - ENABLE_AUTO_OWNER
+            - ENABLE_AUTH=1
+            - ENABLE_AUTO_OWNER=0
             - ENABLE_MODERATOR_CHECKS
             - ENABLE_CODEC_VP8
             - ENABLE_CODEC_VP9
@@ -413,7 +413,7 @@ services:
             - JICOFO_AUTH_PASSWORD
             - JICOFO_AUTH_TYPE
             - JICOFO_BRIDGE_REGION_GROUPS
-            - JICOFO_ENABLE_AUTH
+            - JICOFO_ENABLE_AUTH=0
             - JICOFO_ENABLE_BRIDGE_HEALTH_CHECKS
             - JICOFO_CONF_INITIAL_PARTICIPANT_WAIT_TIMEOUT
             - JICOFO_CONF_SINGLE_PARTICIPANT_TIMEOUT

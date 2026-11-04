@@ -1,6 +1,6 @@
 {
     "name":"medical_management_app",
-    "openBrowser":true,
+    "openBrowser":"false",
     "web":{
         "http":{
             "port":"${PORT:9091}"
