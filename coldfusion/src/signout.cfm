@@ -5,5 +5,5 @@
     }
 
     // Opened directly (GET): go back into the app
-    location(url="/dashboard.cfm", addToken=false);
+        location(url="/" & application.authSuccessRedirect, addToken=false);
 </cfscript>

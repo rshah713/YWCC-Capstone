@@ -6,8 +6,9 @@
 
     <cfif structKeyExists(session, "role") AND len(session.role)>
         <nav class="nav-content-top">
-            <!--- Links for every logged-in user --->
-            <a href="/dashboard.cfm">Dashboard</a>
+            <!--- Links for every logged-in user.
+                  authSuccessRedirect is relative, so "/" is added to make it work from any folder. --->
+            <cfoutput><a href="/#application.authSuccessRedirect#">Calendar</a></cfoutput>
 
             <cfif session.role EQ "patient">
                 <!--- Patient links (Patient Intake + Medication Reminders) --->
@@ -18,5 +19,12 @@
                 <!--- Doctor links: add doctor pages here (e.g. Patient Search, Prescription Entry) --->
             </cfif>
         </nav>
+
+        <!--- Sign out (a POST form, so it can't be triggered by just visiting a link).
+              margin-left: auto pushes it to the far right of the navbar. --->
+        <form class="nav-content-top" action="/signout.cfm" method="post"
+              style="margin-left: auto; margin-right: 1em; display: flex; align-items: center;">
+            <button type="submit">Sign out</button>
+        </form>
     </cfif>
 </div>

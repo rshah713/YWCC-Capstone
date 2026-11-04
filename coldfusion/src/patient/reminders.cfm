@@ -3,7 +3,7 @@
 
 <!--- Must be logged in as a patient --->
 <cfif NOT structKeyExists(session, "role") OR session.role NEQ "patient" OR NOT structKeyExists(session, "user_id")>
-    <cflocation url="/dashboard.cfm" addtoken="false">
+        <cflocation url="/#application.authSuccessRedirect#" addtoken="false">
 </cfif>
 
 <cfset dsn = application.datasourceName>
