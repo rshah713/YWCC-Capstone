@@ -1,10 +1,10 @@
 <!--- Auth: redirect unsigned-in visitors to sign-in --->
 <cfinclude template="templates/auth_wall.cfm">
 
-<!--- Doctor-only: patients and any other role go back to their dashboard --->
+<!--- Doctor-only: patients and any other role go to the post-login page --->
 <cfscript>
     if (session.role NEQ "doctor") {
-        location(url="dashboard.cfm", addToken=false);
+        location(url=application.authSuccessRedirect, addToken=false);
     }
 </cfscript>
 

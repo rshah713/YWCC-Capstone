@@ -1,6 +1,6 @@
 <cfscript>
     if(structKeyExists(session, "role") && session.role != "") {
-        location(url="dashboard.cfm", addToken=false);
+        location(url=application.authSuccessRedirect, addToken=false);
     }
 
     if(cgi.request_method == "POST") {
@@ -65,7 +65,7 @@
                     location(url="?state=invalid", addToken=false); //should never happen where an account is made wto a role, but just in case
                 }
                 //anything here is logged in, with one role, and is not invalid
-                location(url="dashboard.cfm", addToken=false);
+                location(url=application.authSuccessRedirect, addToken=false);
             }
         }
     }

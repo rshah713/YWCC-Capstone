@@ -19,7 +19,10 @@ component {
         application.logoPath = this.logoPath;
         application.hostName = this.name;
         application.environmentSlug = server.system.environment.APP_ENV_SLUG;
-        
+
+        //uiux logic
+        application.authSuccessRedirect = "calendar-view/calendar.cfm";
+
         // letting cf do session management
         // application.jwtSecretKey = server.system.environment.JWT_SECRET_KEY;
         // application.jwtInstance = new jwtcfml.models.jwt();

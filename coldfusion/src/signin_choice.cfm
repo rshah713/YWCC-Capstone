@@ -1,6 +1,6 @@
 <cfscript>
     if(structKeyExists(session, "role") && session.role != "") {
-        location(url="dashboard.cfm", addToken=false);
+        location(url=application.authSuccessRedirect, addToken=false);
     }
 
     if(structKeyExists(session, "user_id") && structKeyExists(session, "role_choice_permitted") && session.role_choice_permitted) {
@@ -9,7 +9,7 @@
             structClear(session);
             session.user_id = user_id;
             session.role = url.choice;
-            location(url="dashboard.cfm", addToken=false);
+            location(url=application.authSuccessRedirect, addToken=false);
         } //else fallthru and open ui
     } else {
         sessioninvalidate();

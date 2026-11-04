@@ -48,7 +48,7 @@ if (cgi.request_method == "POST") {
                     );
                 }
                 shouldIssueToken = true;
-                responseBody = { redirect: "/dashboard.cfm" }; //TODO change to calendar
+                responseBody = { redirect: application.authSuccessRedirect };
             }
         } else {
             firstName = form.fname;
@@ -89,7 +89,7 @@ if (cgi.request_method == "POST") {
                     );
                 }
                 shouldIssueToken = true;
-                responseBody = { redirect: "/dashboard.cfm" }; //TODO change to calendar
+                responseBody = { redirect: application.authSuccessRedirect };
             } catch (any error) {
             }
         }
