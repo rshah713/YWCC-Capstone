@@ -24,6 +24,11 @@
     <cfif NOT len(trim(form.dosage_unit))>
         <cfset arrayAppend(errors, "Dosage unit is required.")>
     </cfif>
+    <cfif NOT structKeyExists(form, "total_medication_count") OR NOT len(trim(form.total_medication_count)) OR NOT isValid("integer", trim(form.total_medication_count))>
+        <cfset arrayAppend(errors, "Total quantity must be a whole number.")>
+    <cfelseif form.total_medication_count LT 0>
+        <cfset arrayAppend(errors, "Total quantity cannot be negative.")>
+    </cfif>
     <cfif NOT len(trim(form.instructions))>
         <cfset arrayAppend(errors, "Instructions are required.")>
     </cfif>
@@ -59,7 +64,7 @@
                     <cfqueryparam value="#form.instructions#" cfsqltype="cf_sql_varchar">,
                     <cfqueryparam value="#form.dosage_amount#" cfsqltype="cf_sql_decimal" scale="2">,
                     <cfqueryparam value="#form.dosage_unit#" cfsqltype="cf_sql_varchar">,
-                    0,
+                    <cfqueryparam value="#form.total_medication_count#" cfsqltype="cf_sql_integer">,
                     TODATETIMEOFFSET(CAST(<cfqueryparam value="#form.start_date#" cfsqltype="cf_sql_varchar"> AS datetime2), 0),
                     TODATETIMEOFFSET(CAST(<cfqueryparam value="#form.end_date#" cfsqltype="cf_sql_varchar"> AS datetime2), 0),
                     <cfqueryparam value="#session.user_id#" cfsqltype="cf_sql_bigint">,
@@ -131,6 +136,12 @@
         <p>
             <label>Dosage unit (e.g. mg, tablet)<br>
             <input type="text" name="dosage_unit" value="#encodeForHTML(structKeyExists(form, 'dosage_unit') ? form.dosage_unit : 'tablet')#" required>
+            </label>
+        </p>
+
+        <p>
+            <label>Total quantity (e.g. tablets)<br>
+            <input type="number" name="total_medication_count" min="0" step="1" value="#encodeForHTML(structKeyExists(form, 'total_medication_count') ? form.total_medication_count : '')#" required>
             </label>
         </p>
 
