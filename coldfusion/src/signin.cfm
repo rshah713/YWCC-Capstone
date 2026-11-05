@@ -91,7 +91,8 @@
             
             <input type="submit" value="Sign in" /><br />
 
-            <a href="reset_password.cfm">Forgot Password</a>
+            <a href="reset_password.cfm">Forgot Password</a><br />
+            <p>Don't have an account? <a href="signup.cfm">Sign up</a></p>
             
             <cfif structKeyExists(url, "state") && url.state == "invalid">
                 <p class="error">Email or password is incorrect, please try again or <a href="reset_password.cfm">reset your password</a></p>

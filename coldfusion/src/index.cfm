@@ -1,10 +1,3 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <cfinclude template="templates/sharedHTMLHead.cfm">
-    </head>
-
-    <body>
-
-    </body>
-</html>
+<cfscript>
+    location(url="signup.cfm", addToken=false);
+</cfscript>
