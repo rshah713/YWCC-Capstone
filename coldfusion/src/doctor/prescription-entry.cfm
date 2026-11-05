@@ -109,12 +109,19 @@
     <form method="post">
         <input type="hidden" name="submitted" value="1">
 
+        <cfset selectedPatientId = "">
+        <cfif structKeyExists(form, "patient_user_id") AND len(trim(form.patient_user_id))>
+            <cfset selectedPatientId = form.patient_user_id>
+        <cfelseif structKeyExists(url, "patient_user_id") AND len(trim(url.patient_user_id))>
+            <cfset selectedPatientId = url.patient_user_id>
+        </cfif>
+
         <p>
             <label>Patient<br>
             <select name="patient_user_id">
                 <cfloop query="patients">
                     <option value="#patients.user_id#"
-                        <cfif structKeyExists(form, "patient_user_id") AND form.patient_user_id EQ patients.user_id>selected</cfif>
+                        <cfif selectedPatientId EQ patients.user_id>selected</cfif>
                     >#encodeForHTML(patients.last_name & ", " & patients.first_name)#</option>
                 </cfloop>
             </select>
