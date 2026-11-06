@@ -19,6 +19,7 @@
                 <!--- Doctor links: add doctor pages here (e.g. Patient Search, Prescription Entry) --->
                 | <a href="/doctor/patient-search.cfm">Patient Search</a>
                 | <a href="/doctor/prescription-entry.cfm">Prescription Entry</a>
+                | <a href="/doctor/schedule.cfm">Meeting Scheduler</a>
             </cfif>
         </nav>
 

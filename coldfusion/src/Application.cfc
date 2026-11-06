@@ -9,7 +9,8 @@ component {
     
     this.serialization.preserveCaseForStructKey = true;
 
-    this.mappings["/jwtcfml"] = expandPath("../modules/jwtcfml");
+    //had issues with nested files resolving jwtcfml relative path
+    this.mappings["/jwtcfml"] = getDirectoryFromPath(getCurrentTemplatePath()) & "../modules/jwtcfml";
 
     public boolean function onApplicationStart() {
         application.softwareName = this.name;

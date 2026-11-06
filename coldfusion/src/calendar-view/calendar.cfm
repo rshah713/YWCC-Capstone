@@ -49,6 +49,7 @@
             type: "appointment",
             at: arguments.q.start_dtz,
             endAt: arguments.q.end_dtz,
+            roomName: arguments.q.jitsi_room_name,
             link: "appointment_details.cfm?appointment_id=" & arguments.q.appointment_id,
             gridLabel: timeFormat(arguments.q.start_dtz, "h:mm") & " " & (isPatient ? "Dr. " : "") & arguments.q.other_last_name,
             person: (isPatient ? "Dr. " : "Patient: ") & arguments.q.other_first_name & " " & arguments.q.other_last_name,
@@ -183,6 +184,9 @@
                             #encodeForHTML(item.person)#<br>
                             #encodeForHTML(item.title)#
                         </p>
+                        <cfif dateAdd("n", -15, item.at) LTE now() && now() LT item.endAt> <!---meeting joinable 15m early only--->
+                            <a href="../meeting.cfm?jitsi_room_name=#urlEncodedFormat(item.roomName)#"><button>Join Meeting</button></a>
+                        </cfif>
                     <cfelse>
                         <p>
                             Medication reminder<br>
