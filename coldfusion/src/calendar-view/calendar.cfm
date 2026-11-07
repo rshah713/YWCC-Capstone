@@ -10,6 +10,7 @@
 <!--- Who is logged in. Sign-in saves the role (doctor or patient) and user id in the session. --->
 <cfset role = session.role>
 <cfset isPatient = role EQ "patient">
+<cfset today = application.userToday()>
 
 <!--- Which month to show: ?month=yyyy-mm, or this month --->
 <cfparam name="url.month" default="">
@@ -17,7 +18,7 @@
 <cfif reFind("^\d{4}-\d{2}$", url.month) AND val(right(url.month, 2)) GTE 1 AND val(right(url.month, 2)) LTE 12>
     <cfset monthStart = createDate(left(url.month, 4), right(url.month, 2), 1)>
 <cfelse>
-    <cfset monthStart = createDate(year(now()), month(now()), 1)>
+    <cfset monthStart = createDate(year(today), month(today), 1)>
 </cfif>
 
 <!--- The grid starts on the Sunday on or before the 1st and ends after the last full week --->
@@ -27,9 +28,10 @@
 <!--- Enough rows to fit the lead days plus every day of the month (daysInMonth handles leap years) --->
 <cfset weeks = ceiling((leadDays + daysInMonth(monthStart)) / 7)>
 <cfset gridEnd = dateAdd("d", weeks * 7, gridStart)>
-<!--- Today (no time) to bold it in the grid, and the end of the 7-day Upcoming window --->
-<cfset today = createDate(year(now()), month(now()), day(now()))>
+<!--- Query the month grid from midnight in the viewer's time zone --->
 <cfset upcomingEnd = dateAdd("d", 7, now())>
+<cfset gridRangeStart = application.parseUserDate(dateFormat(gridStart, "yyyy-mm-dd"))>
+<cfset gridRangeEnd = application.parseUserDate(dateFormat(gridEnd, "yyyy-mm-dd"))>
 
 <!--- Load the person, their appointments, and (patients only) their reminders --->
 <cfset data = new calendar_data()>
@@ -49,8 +51,9 @@
             type: "appointment",
             at: arguments.q.start_dtz,
             endAt: arguments.q.end_dtz,
+            roomName: arguments.q.jitsi_room_name,
             link: "appointment_details.cfm?appointment_id=" & arguments.q.appointment_id,
-            gridLabel: timeFormat(arguments.q.start_dtz, "h:mm") & " " & (isPatient ? "Dr. " : "") & arguments.q.other_last_name,
+            gridLabel: application.formatUserDateTime(arguments.q.start_dtz, "h:nn") & " " & (isPatient ? "Dr. " : "") & arguments.q.other_last_name,
             person: (isPatient ? "Dr. " : "Patient: ") & arguments.q.other_first_name & " " & arguments.q.other_last_name,
             title: arguments.q.meeting_title
         })>
@@ -67,7 +70,7 @@
             type: "reminder",
             at: arguments.q.reminder_dtz,
             link: "reminder_details.cfm?reminder_id=" & arguments.q.reminder_id,
-            gridLabel: timeFormat(arguments.q.reminder_dtz, "h:mm tt") & " " & arguments.q.name,
+            gridLabel: application.formatUserDateTime(arguments.q.reminder_dtz, "h:nn tt") & " " & arguments.q.name,
             medication: arguments.q.name & " " & chr(183) & " " & arguments.q.dosage_amount & " " & arguments.q.dosage_unit
         })>
     </cfloop>
@@ -76,12 +79,12 @@
 
 <!--- Only load data for a real doctor/patient. Month = whole grid; Upcoming = now to 7 days from now. --->
 <cfif qPerson.recordCount>
-    <cfset monthItems = appointmentItems(data.getAppointments(role, session.user_id, gridStart, gridEnd))>
+    <cfset monthItems = appointmentItems(data.getAppointments(role, session.user_id, gridRangeStart, gridRangeEnd))>
     <cfset upcomingItems = appointmentItems(data.getAppointments(role, session.user_id, now(), upcomingEnd))>
     <cfset upcomingAppointments = arrayLen(upcomingItems)>
     <!--- Patients also get medication reminders, added to the same lists --->
     <cfif isPatient>
-        <cfset monthItems.append(reminderItems(data.getReminders(session.user_id, gridStart, gridEnd)), true)>
+        <cfset monthItems.append(reminderItems(data.getReminders(session.user_id, gridRangeStart, gridRangeEnd)), true)>
         <cfset reminders = reminderItems(data.getReminders(session.user_id, now(), upcomingEnd))>
         <cfset upcomingReminders = arrayLen(reminders)>
         <cfset upcomingItems.append(reminders, true)>
@@ -95,7 +98,7 @@
 <!--- byDay looks like { "2026-11-05": [item, item], ... } so each grid square can find its items --->
 <cfset byDay = {}>
 <cfloop array="#monthItems#" item="item">
-    <cfset key = dateFormat(item.at, "yyyy-mm-dd")>
+    <cfset key = application.formatUserDateTime(item.at, "yyyy-MM-dd")>
     <cfif NOT structKeyExists(byDay, key)><cfset byDay[key] = []></cfif>
     <cfset arrayAppend(byDay[key], item)>
 </cfloop>
@@ -178,15 +181,16 @@
                     <cfif item.type EQ "appointment">
                         <p>
                             <cfif isPatient>Appointment<br></cfif>
-                            <strong>#dateFormat(item.at, "ddd, mmm d, yyyy")#</strong><br>
-                            #timeFormat(item.at, "h:mm tt")#&ndash;#timeFormat(item.endAt, "h:mm tt")#<br>
+                            <strong>#application.formatUserDateTime(item.at, "EEE, mmm d, yyyy")#</strong><br>
+                            #application.formatUserDateTime(item.at, "h:nn tt")#&ndash;#application.formatUserDateTime(item.endAt, "h:nn tt")#<br>
                             #encodeForHTML(item.person)#<br>
                             #encodeForHTML(item.title)#
                         </p>
+                        <a href="../meeting.cfm?jitsi_room_name=#urlEncodedFormat(item.roomName)#"><button>Join Meeting</button></a>
                     <cfelse>
                         <p>
                             Medication reminder<br>
-                            <strong>#dateFormat(item.at, "ddd, mmm d")# &middot; #timeFormat(item.at, "h:mm tt")#</strong><br>
+                            <strong>#application.formatUserDateTime(item.at, "EEE, mmm d")# &middot; #application.formatUserDateTime(item.at, "h:nn tt")#</strong><br>
                             #encodeForHTML(item.medication)#
                         </p>
                     </cfif>

@@ -16,7 +16,7 @@
         INNER JOIN [user] AS p ON p.user_id = a.patient_user_id
         WHERE a.jitsi_room_name = :roomName
             AND (a.#session.role#_user_id = :userId)
-            AND (GETDATE() < a.end_dtz)
+            AND (SYSDATETIMEOFFSET() < a.end_dtz)
         ORDER BY a.start_dtz ASC",
         {
             roomName: { cfsqltype: "cf_sql_varchar", value: url.jitsi_room_name },
@@ -39,71 +39,62 @@
     displayName = isDoctor ? doctorName : patientName;
     
     email = isDoctor ? res.doctor_email : res.patient_email;
-    canJoin = now() >= dateAdd("n", -15, res.start_dtz);
     domain = application.jitsiHost;
 
-    if(canJoin) {
-        timeUtils = new jwtcfml.models.encodingUtils();
-        payload = {
-            iss: "medmanage",
-            aud: "jitsi",
-            sub: "meet.jitsi",
-            room: res.jitsi_room_name,
-            exp: int(timeUtils.convertDateToUnixTimestamp(res.end_dtz)), //res.end_dtz implicitly converts to a string when encoded and decoded
-            context: {
-                user: {
-                    id: toString(isDoctor ? res.doctor_user_id : res.patient_user_id), //jitsi expects type(this, name, & email) = str
-                    name: displayName,
-                    email: email,
-                    moderator: isDoctor
-                }
+    timeUtils = new jwtcfml.models.encodingUtils();
+    payload = {
+        iss: "medmanage",
+        aud: "jitsi",
+        sub: "meet.jitsi",
+        room: res.jitsi_room_name,
+        exp: int(timeUtils.convertDateToUnixTimestamp(res.end_dtz)), //res.end_dtz implicitly converts to a string when encoded and decoded
+        context: {
+            user: {
+                id: toString(isDoctor ? res.doctor_user_id : res.patient_user_id), //jitsi expects type(this, name, & email) = str
+                name: displayName,
+                email: email,
+                moderator: isDoctor
             }
-        };
+        }
+    };
 
-        // jwt passed to frontend application runtime for jitsi to decode and authorize
-        token = application.jwtInstance.encode(payload, application.jwtSecretKey, "HS256");
+    // jwt passed to frontend application runtime for jitsi to decode and authorize
+    token = application.jwtInstance.encode(payload, application.jwtSecretKey, "HS256");
         
-        options = {
-            roomName: res.jitsi_room_name,
-            jwt: token,
-            width: 700,
-            height: 700,
-            lang: "en",
-            userInfo: {
-                displayName: displayName,
-                email: email
-            },
-            configOverwrite: {
-                subject: res.meeting_title
-            }
-        };
-    }
+    options = {
+        roomName: res.jitsi_room_name,
+        jwt: token,
+        width: 700,
+        height: 700,
+        lang: "en",
+        userInfo: {
+            displayName: displayName,
+            email: email
+        },
+        configOverwrite: {
+            subject: res.meeting_title
+        }
+    };
 </cfscript>
 
 <!DOCTYPE html>
 <html>
     <head>
         <cfinclude template="templates/sharedHTMLHead.cfm">
-        <cfif canJoin>
-            <!---include jitsi uiframe sdk--->
-            <cfoutput><script src="https://#domain#/external_api.js"></script></cfoutput>
-        </cfif>
+        <!---include jitsi uiframe sdk--->
+        <cfoutput><script src="https://#domain#/external_api.js"></script></cfoutput>
     </head>
 
     <body>
         <cfinclude template="templates/navbar.cfm">
 
-        <cfif canJoin>
-            <div id="iframe-container"></div>
-            <cfoutput>
-                <script>
-                    const meetingOpts = #serializeJSON(options)#;
-                    meetingOpts.parentNode = document.getElementById("iframe-container");
-                    const api = new JitsiMeetExternalAPI("#domain#", meetingOpts);
-                </script>
-            </cfoutput>
-        <cfelseif now() LT res.end_dtz>
-            <p>You can join this meeting 15 minutes before the appointment starts.</p>
-        </cfif>
+        <div id="iframe-container"></div>
+        <cfoutput>
+            <script>
+                const meetingOpts = #serializeJSON(options)#;
+                meetingOpts.parentNode = document.getElementById("iframe-container");
+                const api = new JitsiMeetExternalAPI("#domain#", meetingOpts);
+            </script>
+        </cfoutput>
     </body>
 </html>

@@ -26,6 +26,7 @@
                 location(url="?state=invalid", addToken=false);
             } else {
                 structClear(session); //clear values from the previous login or reset flow
+                session.timeZone = form.timeZone;
                 session.user_id = res.user_id; //set user_id BUT NOT ROLE, role is the only SOT for authentication
                 
                 roles = ["doctor", "patient"];
@@ -83,6 +84,7 @@
         <h1>Sign in</h1>
         
         <form action="signin.cfm" method="POST">
+            <input type="hidden" name="timeZone" id="timeZone">
             <label for="email">Email*</label><br>
             <input name="email" id="email" type="email" required /><br>
 
@@ -98,5 +100,8 @@
                 <p class="error">Email or password is incorrect, please try again or <a href="reset_password.cfm">reset your password</a></p>
             </cfif>
         </form>
+        <script>
+            document.getElementById("timeZone").value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        </script>
     </body>
 </html>

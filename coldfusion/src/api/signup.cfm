@@ -96,6 +96,7 @@ if (cgi.request_method == "POST") {
 
         if (shouldIssueToken) {
             structClear(session);
+            session.timeZone = form.timeZone;
             session.role = accountType; //session expires with defn' in @Application.cfc
             session.user_id = userId;
         }

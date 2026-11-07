@@ -6,7 +6,9 @@
     if(structKeyExists(session, "user_id") && structKeyExists(session, "role_choice_permitted") && session.role_choice_permitted) {
         if(structKeyExists(url, "choice") && arrayContains(["doctor", "patient"], url.choice)) {
             user_id = session.user_id;
+            timeZone = session.timeZone;
             structClear(session);
+            session.timeZone = timeZone;
             session.user_id = user_id;
             session.role = url.choice;
             location(url=application.authSuccessRedirect, addToken=false);

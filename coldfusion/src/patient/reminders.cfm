@@ -60,12 +60,6 @@
         <cfset rxId    = trim(form.prescriptionId ?: "")>
         <cfset remDate = trim(form.reminderDate ?: "")>
         <cfset remTime = trim(form.reminderTime ?: "")>
-        <cfset tzOffset = trim(form.tzOffset ?: "")>
-
-        <!--- Fall back to the server's UTC offset if the browser did not send one --->
-        <cfif NOT isValid("integer", tzOffset) OR abs(tzOffset) GT 840>
-            <cfset tzOffset = -(getTimeZoneInfo().utcTotalOffset / 60)>
-        </cfif>
 
         <cfif NOT isValid("integer", rxId) OR NOT listFind(valueList(activeRx.prescription_id), rxId)>
             <cfset arrayAppend(errors, "Choose one of your active prescribed medications.")>
@@ -76,7 +70,7 @@
         <cfif NOT reFind("^\d{2}:\d{2}$", remTime)>
             <cfset arrayAppend(errors, "Enter a valid time.")>
         </cfif>
-        <cfif NOT arrayLen(errors) AND parseDateTime(remDate & " " & remTime) LTE now()>
+        <cfif NOT arrayLen(errors) AND form.reminderAt LTE now()>
             <cfset arrayAppend(errors, "The reminder date and time must be in the future.")>
         </cfif>
         <cfif formAction EQ "update" AND NOT isValid("integer", form.reminderId ?: "")>
@@ -84,7 +78,6 @@
         </cfif>
 
         <cfif NOT arrayLen(errors)>
-            <cfset localDateTime = remDate & "T" & remTime & ":00">
             <cftry>
                 <cfif formAction EQ "create">
                     <!--- medication_reminder.id is not auto-numbered, so take the next number.
@@ -94,8 +87,7 @@
                             INSERT INTO medication_reminder (id, patient_user_id, reminder_dtz, prescription_id)
                             SELECT ISNULL(MAX(id), 0) + 1,
                                    <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">,
-                                   TODATETIMEOFFSET(CAST(<cfqueryparam value="#localDateTime#" cfsqltype="cf_sql_varchar"> AS datetime2),
-                                                    <cfqueryparam value="#tzOffset#" cfsqltype="cf_sql_integer">),
+                                   <cfqueryparam value="#form.reminderAt#" cfsqltype="cf_sql_timestamp">,
                                    <cfqueryparam value="#rxId#" cfsqltype="cf_sql_bigint">
                             FROM medication_reminder WITH (UPDLOCK, HOLDLOCK)
                         </cfquery>
@@ -105,8 +97,7 @@
                     <cfquery datasource="#dsn#" result="updateResult">
                         UPDATE medication_reminder
                         SET prescription_id = <cfqueryparam value="#rxId#" cfsqltype="cf_sql_bigint">,
-                            reminder_dtz    = TODATETIMEOFFSET(CAST(<cfqueryparam value="#localDateTime#" cfsqltype="cf_sql_varchar"> AS datetime2),
-                                                               <cfqueryparam value="#tzOffset#" cfsqltype="cf_sql_integer">)
+                            reminder_dtz    = <cfqueryparam value="#form.reminderAt#" cfsqltype="cf_sql_timestamp">
                         WHERE id = <cfqueryparam value="#form.reminderId#" cfsqltype="cf_sql_bigint">
                           AND patient_user_id = <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
                     </cfquery>
@@ -131,12 +122,11 @@
     WHERE p.user_id = <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
 </cfquery>
 
-<!--- Date and time are converted in SQL so they show in the time zone they were saved in --->
+<!--- Format reminder dates and times in the viewer's browser time zone --->
 <cfquery name="reminders" datasource="#dsn#">
     SELECT r.id,
            r.prescription_id,
-           CONVERT(varchar(10), CAST(r.reminder_dtz AS date), 23)  AS reminder_date,
-           CONVERT(varchar(5),  CAST(r.reminder_dtz AS time), 108) AS reminder_time,
+           r.reminder_dtz,
            CASE WHEN r.reminder_dtz >= SYSDATETIMEOFFSET() THEN 1 ELSE 0 END AS is_upcoming,
            rx.name, rx.dosage_amount, rx.dosage_unit
     FROM medication_reminder r
@@ -170,15 +160,14 @@
 <cfif isPost AND arrayLen(errors) AND listFind("create,update", form.formAction ?: "")>
     <cfset shown = {rxId: form.prescriptionId ?: "", date: form.reminderDate ?: "", time: form.reminderTime ?: ""}>
 <cfelseif isEditing>
-    <cfset shown = {rxId: editing.prescription_id, date: editing.reminder_date, time: editing.reminder_time}>
+    <cfset shown = {
+        rxId: editing.prescription_id,
+        date: application.formatUserDateTime(editing.reminder_dtz, "yyyy-MM-dd"),
+        time: application.formatUserDateTime(editing.reminder_dtz, "HH:nn")
+    }>
 <cfelse>
     <cfset shown = {rxId: url.prescriptionId, date: "", time: ""}>
 </cfif>
-
-<cffunction name="formatTime" returntype="string">
-    <cfargument name="hhmm" type="string" required="true">
-    <cfreturn timeFormat(parseDateTime("2000-01-01 " & arguments.hhmm), "h:mm tt")>
-</cffunction>
 
 <cfoutput>
 <!DOCTYPE html>
@@ -227,7 +216,6 @@
                 <cfif isEditing>
                     <input type="hidden" name="reminderId" value="#editing.id#">
                 </cfif>
-                <input type="hidden" name="tzOffset" id="tzOffset" value="">
 
                 <p>
                     <label for="prescriptionId">Medication *</label><br>
@@ -245,7 +233,7 @@
                 <p>
                     <label for="reminderDate">Date *</label><br>
                     <input type="date" id="reminderDate" name="reminderDate" required
-                           min="#dateFormat(now(), 'yyyy-mm-dd')#"
+                           min="#application.userToday()#"
                            value="#encodeForHTMLAttribute(shown.date)#">
                 </p>
 
@@ -280,8 +268,8 @@
                     <cfloop query="upcoming">
                         <tr>
                             <td>#encodeForHTML(upcoming.name & " - " & upcoming.dosage_amount & " " & upcoming.dosage_unit)#</td>
-                            <td>#dateFormat(upcoming.reminder_date, "mmm d, yyyy")#</td>
-                            <td>#formatTime(upcoming.reminder_time)#</td>
+                            <td>#application.formatUserDateTime(upcoming.reminder_dtz, "mmm d, yyyy")#</td>
+                            <td>#application.formatUserDateTime(upcoming.reminder_dtz, "h:nn tt")#</td>
                             <td>
                                 <a href="#baseUrl#?edit=#upcoming.id#">Edit</a>
                                 <form method="post" action="#baseUrl#" class="deleteForm" style="display:inline">
@@ -314,8 +302,8 @@
                     <cfloop query="past">
                         <tr>
                             <td>#encodeForHTML(past.name & " - " & past.dosage_amount & " " & past.dosage_unit)#</td>
-                            <td>#dateFormat(past.reminder_date, "mmm d, yyyy")#</td>
-                            <td>#formatTime(past.reminder_time)#</td>
+                            <td>#application.formatUserDateTime(past.reminder_dtz, "mmm d, yyyy")#</td>
+                            <td>#application.formatUserDateTime(past.reminder_dtz, "h:nn tt")#</td>
                             <td>
                                 <form method="post" action="#baseUrl#" class="deleteForm" style="display:inline">
                                     <input type="hidden" name="formAction" value="delete">
@@ -331,18 +319,15 @@
     </cfif>
 
     <script>
+        document.getElementById("reminderForm")?.addEventListener("formdata", function (event) {
+            event.formData.set("reminderAt", new Date(
+                event.formData.get("reminderDate") + "T" + event.formData.get("reminderTime")
+            ).toISOString());
+        });
+
         // Cancel clears the form (and leaves edit mode)
         document.getElementById("cancelBtn")?.addEventListener("click", function () {
             window.location.href = "#baseUrl#";
-        });
-
-        // Send the browser's UTC offset for the chosen date and time,
-        // so the reminder is stored in the patient's own time zone
-        document.getElementById("reminderForm")?.addEventListener("submit", function () {
-            var d = document.getElementById("reminderDate").value;
-            var t = document.getElementById("reminderTime").value;
-            var when = (d && t) ? new Date(d + "T" + t) : new Date();
-            document.getElementById("tzOffset").value = -when.getTimezoneOffset();
         });
 
         // Ask before deleting

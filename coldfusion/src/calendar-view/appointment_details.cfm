@@ -22,7 +22,7 @@
 <!--- "Back to calendar" opens the calendar on the appointment's month --->
 <cfset backLink = "calendar.cfm">
 <cfif found>
-    <cfset backLink = "calendar.cfm?month=" & dateFormat(qAppt.start_dtz, "yyyy-mm")>
+    <cfset backLink = "calendar.cfm?month=" & application.formatUserDateTime(qAppt.start_dtz, "yyyy-MM")>
 </cfif>
 
 <!DOCTYPE html>
@@ -52,8 +52,8 @@
                 <div>
                     <h2>#encodeForHTML(qAppt.meeting_title)#</h2>
                     <p>Appointment ###qAppt.appointment_id#</p>
-                    <p>Date<br>#dateFormat(qAppt.start_dtz, "ddd, mmm d, yyyy")#</p>
-                    <p>Time<br>#timeFormat(qAppt.start_dtz, "h:mm tt")#&ndash;#timeFormat(qAppt.end_dtz, "h:mm tt")#</p>
+                    <p>Date<br>#application.formatUserDateTime(qAppt.start_dtz, "EEE, mmm d, yyyy")#</p>
+                    <p>Time<br>#application.formatUserDateTime(qAppt.start_dtz, "h:nn tt")#&ndash;#application.formatUserDateTime(qAppt.end_dtz, "h:nn tt")#</p>
                     <p>
                         <cfif isPatient>Doctor<cfelse>Patient</cfif><br>
                         <cfif isPatient>Dr. </cfif>#encodeForHTML(qAppt.other_first_name & " " & qAppt.other_last_name)#

@@ -14,7 +14,8 @@
         "cfengine":"adobe@2025"
     },
     "jvm":{
-        "javaVersion":"openjdk21"
+        "javaVersion":"openjdk21",
+        "args":["-Duser.timezone=UTC"]
     },
     "scripts":{
         "onServerInitialInstall":"cfpm install sqlserver"
