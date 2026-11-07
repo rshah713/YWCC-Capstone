@@ -22,7 +22,7 @@
 <cfset backLink = "calendar.cfm">
 <cfif found>
     <cfset qOthers = data.getOtherReminders(qReminder.prescription_id, session.user_id, qReminder.reminder_id)>
-    <cfset backLink = "calendar.cfm?month=" & dateFormat(qReminder.reminder_dtz, "yyyy-mm")>
+    <cfset backLink = "calendar.cfm?month=" & application.formatUserDateTime(qReminder.reminder_dtz, "yyyy-MM")>
 </cfif>
 
 <!DOCTYPE html>
@@ -54,8 +54,8 @@
                 <div>
                     <h2>#encodeForHTML(qReminder.name & " " & chr(183) & " " & qReminder.dosage_amount & " " & qReminder.dosage_unit)#</h2>
                     <p>Medication reminder</p>
-                    <p>Reminder date<br>#dateFormat(qReminder.reminder_dtz, "ddd, mmm d, yyyy")#</p>
-                    <p>Reminder time<br>#timeFormat(qReminder.reminder_dtz, "h:mm tt")#</p>
+                    <p>Reminder date<br>#application.formatUserDateTime(qReminder.reminder_dtz, "EEE, mmm d, yyyy")#</p>
+                    <p>Reminder time<br>#application.formatUserDateTime(qReminder.reminder_dtz, "h:nn tt")#</p>
                 </div>
 
                 <!--- The prescription this reminder belongs to --->
@@ -80,8 +80,8 @@
                     </cfif>
                     <cfloop query="qOthers">
                         <p>
-                            <a href="reminder_details.cfm?reminder_id=#qOthers.reminder_id#">#dateFormat(qOthers.reminder_dtz, "ddd, mmm d, yyyy")#</a>
-                            #timeFormat(qOthers.reminder_dtz, "h:mm tt")#
+                            <a href="reminder_details.cfm?reminder_id=#qOthers.reminder_id#">#application.formatUserDateTime(qOthers.reminder_dtz, "EEE, mmm d, yyyy")#</a>
+                            #application.formatUserDateTime(qOthers.reminder_dtz, "h:nn tt")#
                         </p>
                     </cfloop>
                 </div>

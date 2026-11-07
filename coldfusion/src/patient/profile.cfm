@@ -34,7 +34,7 @@
     </cfif>
     <cfif NOT len(dob)>
         <cfset arrayAppend(errors, "Date of birth is required.")>
-    <cfelseif NOT isDate(dob) OR parseDateTime(dob) GT now()>
+    <cfelseif NOT isDate(dob) OR dateCompare(dob, application.userToday()) GT 0>
         <cfset arrayAppend(errors, "Enter a valid date of birth that is not in the future.")>
     </cfif>
     <cfif NOT len(gender)><cfset arrayAppend(errors, "Gender is required.")></cfif>
@@ -158,7 +158,7 @@
             <p>
                 <label for="dateOfBirth">Date of birth *</label><br>
                 <input type="date" id="dateOfBirth" name="dateOfBirth" required
-                       max="#dateFormat(now(), 'yyyy-mm-dd')#"
+                       max="#application.userToday()#"
                        value="#encodeForHTMLAttribute(shown.dob)#">
                 <span id="ageDisplay"></span>
             </p>
@@ -187,7 +187,7 @@
             </p>
         </form>
 
-        <p><small>Last updated: #dateTimeFormat(patient.updated_at, "mmm d, yyyy h:nn tt")#</small></p>
+        <p><small>Last updated: #application.formatUserDateTime(patient.updated_at, "mmm d, yyyy h:nn tt")#</small></p>
     </cfif>
 
     <script>

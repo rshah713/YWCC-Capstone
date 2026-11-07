@@ -55,6 +55,7 @@
                         <br />
 
                         <form id="credentialsForm" action="/api/signup.cfm" method="post">
+                            <input type="hidden" name="timeZone" />
                             <input type="hidden" name="phase" value="check" />
                             <input type="hidden" name="state" value="#url.state#" />
                             
@@ -69,6 +70,7 @@
 
                         <!--- starts hidden for ux, user shouldnt have to re-enter as a pre-existing user requesting new role --->
                         <form id="profileForm" action="/api/signup.cfm" method="post" hidden>
+                            <input type="hidden" name="timeZone" />
                             <input type="hidden" name="phase" value="create" />
                             <input type="hidden" name="state" value="#url.state#" />
                             
@@ -87,6 +89,9 @@
                     <script>
                         const credentialsForm = document.getElementById("credentialsForm");
                         const profileForm = document.getElementById("profileForm");
+                        document.querySelectorAll('input[name="timeZone"]').forEach(function (input) {
+                            input.value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                        });
                         const email = document.getElementById("email");
                         const password = document.getElementById("password");
                         const passwordConfirm = document.getElementById("password_confirm");

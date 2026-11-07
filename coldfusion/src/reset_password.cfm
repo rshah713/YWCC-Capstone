@@ -52,7 +52,7 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
                     {
                         user_id: { cfsqltype: "cf_sql_bigint", value: res.user_id[1] },
                         refresh_token: { cfsqltype: "cf_sql_nvarchar", value: "00000000" }, //TODO dont hardcode once resend
-                        expiry: { cfsqltype: "cf_sql_timestamp", value: dateConvert("local2utc", dateAdd("n", 15, now())) }
+                        expiry: { cfsqltype: "cf_sql_timestamp", value: dateAdd("n", 15, now()) }
                     },
                     {
                         datasource: application.datasourceName

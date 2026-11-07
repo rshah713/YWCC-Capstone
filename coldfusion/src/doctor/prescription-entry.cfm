@@ -34,7 +34,7 @@
     </cfif>
     <cfif NOT len(trim(form.start_date)) OR NOT isDate(form.start_date)>
         <cfset arrayAppend(errors, "Start date is required.")>
-    <cfelseif dateCompare(form.start_date, dateFormat(now(), "yyyy-mm-dd")) LT 0>
+    <cfelseif dateCompare(form.start_date, application.userToday()) LT 0>
         <cfset arrayAppend(errors, "Start date cannot be in the past.")>
     </cfif>
     <cfif NOT len(trim(form.end_date)) OR NOT isDate(form.end_date)>
@@ -65,8 +65,8 @@
                     <cfqueryparam value="#form.dosage_amount#" cfsqltype="cf_sql_decimal" scale="2">,
                     <cfqueryparam value="#form.dosage_unit#" cfsqltype="cf_sql_varchar">,
                     <cfqueryparam value="#form.total_medication_count#" cfsqltype="cf_sql_integer">,
-                    TODATETIMEOFFSET(CAST(<cfqueryparam value="#form.start_date#" cfsqltype="cf_sql_varchar"> AS datetime2), 0),
-                    TODATETIMEOFFSET(CAST(<cfqueryparam value="#form.end_date#" cfsqltype="cf_sql_varchar"> AS datetime2), 0),
+                    <cfqueryparam value="#form.start_date#" cfsqltype="cf_sql_date">,
+                    <cfqueryparam value="#form.end_date#" cfsqltype="cf_sql_date">,
                     <cfqueryparam value="#session.user_id#" cfsqltype="cf_sql_bigint">,
                     <cfqueryparam value="#form.patient_user_id#" cfsqltype="cf_sql_bigint">
                 FROM prescription WITH (UPDLOCK, HOLDLOCK)
@@ -160,7 +160,7 @@
 
         <p>
             <label>Start date<br>
-            <input type="date" name="start_date" value="#encodeForHTML(structKeyExists(form, 'start_date') ? form.start_date : dateFormat(now(), 'yyyy-mm-dd'))#" required>
+            <input type="date" name="start_date" value="#encodeForHTML(structKeyExists(form, 'start_date') ? form.start_date : application.userToday())#" required>
             </label>
         </p>
 

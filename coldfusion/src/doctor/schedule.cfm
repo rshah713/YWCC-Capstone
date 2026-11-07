@@ -169,7 +169,7 @@
                 </datalist>
 
                 <h1>Schedule a meeting with a patient</h1> 
-                <form action="?submit" method="POST">
+                <form id="scheduleForm" action="?submit" method="POST">
                     <label for="patient_input">Patient Name/ID</label><br />
                     
                     <cfif patientName != "">
@@ -194,6 +194,13 @@
                 <a href="/doctor/patient-search.cfm">Back to Patient Search</a>
             </div>
         </cfoutput>
+        <script>
+            document.getElementById("scheduleForm").addEventListener("formdata", function (event) {
+                ["start_time", "end_time"].forEach(function (name) {
+                    event.formData.set(name, new Date(event.formData.get(name)).toISOString());
+                });
+            });
+        </script>
 
     </body>
 </html>
