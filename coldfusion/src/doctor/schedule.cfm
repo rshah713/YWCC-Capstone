@@ -183,10 +183,10 @@
                     <input type="text" id="meeting_title" name="meeting_title" required><br />
 
                     <label for="start_time">Start Time</label><br />
-                    <input type="datetime-local" id="start_time" name="start_time" required><br />
+                    <input type="datetime-local" id="start_time" name="start_time" value="#application.formatUserDateTime(now(), "yyyy-MM-dd'T'HH:nn")#" required><br />
 
                     <label for="end_time">End Time</label><br />
-                    <input type="datetime-local" id="end_time" name="end_time" required><br />
+                    <input type="datetime-local" id="end_time" name="end_time" value="#application.formatUserDateTime(dateAdd('n', 30, now()), "yyyy-MM-dd'T'HH:nn")#" required><br />
 
                     <input type="submit" value="Schedule appointment"><br />
                 </form>
