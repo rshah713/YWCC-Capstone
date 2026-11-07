@@ -132,14 +132,18 @@
             </cfif>
 
             <!--- Month name and previous / today / next buttons --->
-            <h2>#monthAsString(month(monthStart))# #year(monthStart)#</h2>
-            <a href="?month=#dateFormat(dateAdd('m', -1, monthStart), 'yyyy-mm')#">&lsaquo;</a>
-            <!--- No month in the link, so it goes back to this month --->
-            <a href="?">Today</a>
-            <a href="?month=#dateFormat(dateAdd('m', 1, monthStart), 'yyyy-mm')#">&rsaquo;</a>
+            <div class="month-bar">
+                <h2>#monthAsString(month(monthStart))# #year(monthStart)#</h2>
+                <p class="month-nav">
+                    <a href="?month=#dateFormat(dateAdd('m', -1, monthStart), 'yyyy-mm')#">&lsaquo;</a>
+                    <!--- No month in the link, so it goes back to this month --->
+                    <a href="?">Today</a>
+                    <a href="?month=#dateFormat(dateAdd('m', 1, monthStart), 'yyyy-mm')#">&rsaquo;</a>
+                </p>
+            </div>
 
             <!--- Month grid, Sunday to Saturday. Each item links to its details page. --->
-            <table border="1">
+            <table class="cal">
                 <tr>
                     <cfloop list="Sun,Mon,Tue,Wed,Thu,Fri,Sat" item="dayName"><th>#dayName#</th></cfloop>
                 </tr>
@@ -149,12 +153,12 @@
                             <!--- The date in this square: week number times 7, plus the day of the week --->
                             <cfset cellDate = dateAdd("d", w * 7 + d, gridStart)>
                             <cfset key = dateFormat(cellDate, "yyyy-mm-dd")>
-                            <td>
+                            <td class="cal-day<cfif month(cellDate) NEQ month(monthStart)> is-outside</cfif><cfif dateCompare(cellDate, today, "d") EQ 0> is-today</cfif>">
                                 <!--- Day number, bold if it is today, then any appointments/reminders that day --->
-                                <cfif dateCompare(cellDate, today, "d") EQ 0><strong>#day(cellDate)#</strong><cfelse>#day(cellDate)#</cfif>
+                                <div class="cal-num"><cfif dateCompare(cellDate, today, "d") EQ 0><strong>#day(cellDate)#</strong><cfelse>#day(cellDate)#</cfif></div>
                                 <cfif structKeyExists(byDay, key)>
                                     <cfloop array="#byDay[key]#" item="item">
-                                        <br><a href="#item.link#">#encodeForHTML(item.gridLabel)#</a>
+                                        <a class="cal-event<cfif item.type EQ "reminder"> is-reminder</cfif>" href="#item.link#">#encodeForHTML(item.gridLabel)#</a>
                                     </cfloop>
                                 </cfif>
                             </td>
@@ -166,37 +170,43 @@
             <!--- Upcoming items for the next 7 days --->
             <cfif isPatient>
                 <h2>Upcoming</h2>
-                <p>#upcomingAppointments# appointment<cfif upcomingAppointments NEQ 1>s</cfif> &middot; #upcomingReminders# reminder<cfif upcomingReminders NEQ 1>s</cfif></p>
+                <p class="muted">#upcomingAppointments# appointment<cfif upcomingAppointments NEQ 1>s</cfif> &middot; #upcomingReminders# reminder<cfif upcomingReminders NEQ 1>s</cfif></p>
             <cfelse>
                 <h2>Upcoming appointments</h2>
-                <p>Next 7 days &middot; #upcomingAppointments# visit<cfif upcomingAppointments NEQ 1>s</cfif></p>
+                <p class="muted">Next 7 days &middot; #upcomingAppointments# visit<cfif upcomingAppointments NEQ 1>s</cfif></p>
             </cfif>
             <cfif arrayIsEmpty(upcomingItems)>
                 <p>Nothing in the next 7 days.</p>
             </cfif>
 
-            <!--- One card per item: appointments show time range and person, reminders show the medication --->
-            <cfloop array="#upcomingItems#" item="item">
-                <div>
-                    <cfif item.type EQ "appointment">
-                        <p>
-                            <cfif isPatient>Appointment<br></cfif>
-                            <strong>#application.formatUserDateTime(item.at, "EEE, mmm d, yyyy")#</strong><br>
-                            #application.formatUserDateTime(item.at, "h:nn tt")#&ndash;#application.formatUserDateTime(item.endAt, "h:nn tt")#<br>
-                            #encodeForHTML(item.person)#<br>
-                            #encodeForHTML(item.title)#
-                        </p>
-                        <a href="../meeting.cfm?jitsi_room_name=#urlEncodedFormat(item.roomName)#"><button>Join Meeting</button></a>
-                    <cfelse>
-                        <p>
-                            Medication reminder<br>
-                            <strong>#application.formatUserDateTime(item.at, "EEE, mmm d")# &middot; #application.formatUserDateTime(item.at, "h:nn tt")#</strong><br>
-                            #encodeForHTML(item.medication)#
-                        </p>
-                    </cfif>
-                    <a href="#item.link#">View Details</a>
-                </div>
-            </cfloop>
+            <!--- Appointments show time range and person, reminders show the medication --->
+            <cfif NOT arrayIsEmpty(upcomingItems)>
+            <div class="upcoming-list">
+                <cfloop array="#upcomingItems#" item="item">
+                    <div class="upcoming-item">
+                        <div>
+                            <cfif item.type EQ "appointment">
+                                <cfif isPatient><p class="upcoming-kind">Appointment</p></cfif>
+                                <p class="upcoming-title">#application.formatUserDateTime(item.at, "EEE, mmm d, yyyy")#</p>
+                                <p>#application.formatUserDateTime(item.at, "h:nn tt")#&ndash;#application.formatUserDateTime(item.endAt, "h:nn tt")#</p>
+                                <p>#encodeForHTML(item.person)#</p>
+                                <p>#encodeForHTML(item.title)#</p>
+                            <cfelse>
+                                <p class="upcoming-kind">Medication reminder</p>
+                                <p class="upcoming-title">#application.formatUserDateTime(item.at, "EEE, mmm d")# &middot; #application.formatUserDateTime(item.at, "h:nn tt")#</p>
+                                <p>#encodeForHTML(item.medication)#</p>
+                            </cfif>
+                        </div>
+                        <div class="upcoming-actions">
+                            <cfif item.type EQ "appointment">
+                                <a class="button-link" href="../meeting.cfm?jitsi_room_name=#urlEncodedFormat(item.roomName)#">Join Meeting</a>
+                            </cfif>
+                            <a href="#item.link#">View Details</a>
+                        </div>
+                    </div>
+                </cfloop>
+            </div>
+            </cfif>
         </cfoutput>
     </body>
 </html>

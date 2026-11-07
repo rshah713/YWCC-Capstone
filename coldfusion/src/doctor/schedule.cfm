@@ -146,7 +146,7 @@
 <html>
     <head>
         <cfinclude template="../templates/sharedHTMLHead.cfm">
-        <title>Schedule</title>
+        <title>Patient Meeting Scheduler</title>
     </head>
     <body>
 
@@ -155,20 +155,20 @@
 
         <cfoutput>
             <cfif structKeyExists(url, "error")>
-                <h4>Error with submission: <br /> #url.error#</h4>    
+                <h4 class="error">Error with submission: <br /> #url.error#</h4>
             </cfif>
             <cfif structKeyExists(url, "success")>
-                <h4>#url.success#</h4>    
+                <h4 class="notice">#url.success#</h4>
             </cfif>
         
-            <div>
+            <div class="form-stack">
                 <datalist id="patientNames">
                     <cfloop query="patients">
                         <option value="(#patients.user_id#) #patients.first_name# #patients.last_name#">
                     </cfloop>
                 </datalist>
 
-                <h1>Schedule a meeting with a patient</h1> 
+                <h1>Patient Meeting Scheduler</h1> 
                 <form id="scheduleForm" action="?submit" method="POST">
                     <label for="patient_input">Patient Name/ID</label><br />
                     
