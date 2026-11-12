@@ -9,6 +9,7 @@
 </cfscript>
 
 <cfset message = "">
+<cfset messageIsSuccess = false>
 
 <cfif structKeyExists(form, "submitted")>
     <cfset errors = []>
@@ -73,6 +74,7 @@
             </cfquery>
         </cftransaction>
         <cfset message = "Prescription saved.">
+        <cfset messageIsSuccess = true>
     <cfcatch type="database">
         <cfset message = "Something went wrong saving the prescription. Please try again.">
     </cfcatch>
@@ -104,7 +106,7 @@
 <div class="page-content">
     <h1>Prescription Entry</h1>
 
-    <cfif message NEQ ""><p class="form-message">#encodeForHTML(message)#</p></cfif>
+    <cfif message NEQ ""><p class="<cfif messageIsSuccess>notice<cfelse>form-message</cfif>">#encodeForHTML(message)#</p></cfif>
 
     <form method="post">
         <input type="hidden" name="submitted" value="1">
