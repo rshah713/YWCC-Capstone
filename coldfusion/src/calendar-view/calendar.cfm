@@ -114,6 +114,7 @@
         <cfinclude template="../templates/navbar.cfm">
 
         <cfoutput>
+        <div class="page">
             <!--- Page title --->
             <cfif isPatient>
                 <h1>My Calendar</h1>
@@ -207,6 +208,7 @@
                 </cfloop>
             </div>
             </cfif>
+        </div>
         </cfoutput>
     </body>
 </html>

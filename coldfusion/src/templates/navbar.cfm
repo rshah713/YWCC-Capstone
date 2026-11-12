@@ -27,7 +27,7 @@
 
         <div class="nav-end">
             <span class="workspace-label">
-                <cfif session.role EQ "doctor">doctor workspace<cfelseif session.role EQ "patient">patient workspace</cfif>
+                <cfif session.role EQ "doctor">Doctor workspace<cfelseif session.role EQ "patient">Patient workspace</cfif>
             </span>
             <!--- Sign out (a POST form, so it can't be triggered by just visiting a link). --->
             <form class="signout-form" action="/signout.cfm" method="post">

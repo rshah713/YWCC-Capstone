@@ -15,75 +15,95 @@
         <cfinclude template="templates/navbar.cfm" >
 
         <cfif !structKeyExists(url, "state")> <!-- if not started signup flow -->
-            <div class="card">
-                <p>Step 1 of 2: Choose your role</p>
-                <h3>Sign Up</h3>
-                <br />
-                <div class="card-subcontainer">
-                    <h4>Doctor</h4>
-                    <p>Schedule appointments, prescibe medications, treat people</p>
-                    <button onclick="window.location.href='signup.cfm?state=doctor'" class="primary-button">Continue as doctor</button>
+            <div class="auth auth-wide">
+                <p class="muted">Step 1 of 2</p>
+                <h1>Create an account</h1>
+                <p>Choose how you'll use MedManage. You can add the other role later with the same email.</p>
+
+                <div class="role-choices">
+                    <a class="role-choice" href="signup.cfm?state=doctor">
+                        <h3>Doctor</h3>
+                        <p>Schedule visits, write prescriptions, and meet with patients.</p>
+                        <span class="role-go">Continue as a doctor</span>
+                    </a>
+                    <a class="role-choice" href="signup.cfm?state=patient">
+                        <h3>Patient</h3>
+                        <p>See your appointments, prescriptions, and medication reminders.</p>
+                        <span class="role-go">Continue as a patient</span>
+                    </a>
                 </div>
 
-                <div class="card-subcontainer">
-                    <h4>Patient</h4>
-                    <p>Meet with practitioners, get prescriptions and set reminders to take them</p>
-                    <button onclick="window.location.href='signup.cfm?state=patient'" class="primary-button">Continue as patient</button>
-                </div>
-
-                <p>Already have an account? <a href="signin.cfm">Sign In</a></p>
+                <p class="auth-links">Already have an account? <a href="signin.cfm">Sign in</a></p>
             </div>
         <cfelse>
             <cfif url.state == "doctor">
-                <cfset stepText = "Step 2 of 2: Create an account as a doctor">
-                <cfset welcomeMessage = "Get started as a doctor">
+                <cfset stepText = "Step 2 of 2">
+                <cfset welcomeMessage = "Doctor account">
                 <cfset roleLabel = "Doctor">
             <cfelseif url.state == "patient">
-                <cfset stepText = "Step 2 of 2: Create an account as a patient">
-                <cfset welcomeMessage = "Get started as a patient">
+                <cfset stepText = "Step 2 of 2">
+                <cfset welcomeMessage = "Patient account">
                 <cfset roleLabel = "Patient">
             </cfif>
 
             <cfif url.state == "doctor" || url.state == "patient">
                 <cfoutput>
-                    <div class="card">
-                        <p>#stepText#</p>
-                        <div style="display: flex; align-items: center;">
-                            <h3>#welcomeMessage#</h3>
-                            <a href="signup.cfm"><i class="fa-solid fa-arrow-left-long"></i></a>
+                    <div class="auth">
+                        <p class="muted">#stepText#</p>
+                        <div class="auth-title-row">
+                            <h1>#welcomeMessage#</h1>
+                            <a href="signup.cfm" aria-label="Back to role choice"><i class="fa-solid fa-arrow-left-long"></i></a>
                         </div>
-                        <br />
 
-                        <form id="credentialsForm" action="/api/signup.cfm" method="post">
+                        <p id="signupMessage" class="error" hidden></p>
+
+                        <form id="credentialsForm" class="stack" action="/api/signup.cfm" method="post">
                             <input type="hidden" name="timeZone" />
                             <input type="hidden" name="phase" value="check" />
                             <input type="hidden" name="state" value="#url.state#" />
-                            
-                            <input type="email" id="email" name="email" maxlength="255" required placeholder="email *" /><br />
-                            <input type="password" id="password" name="password" maxlength="500" required placeholder="password *" /><br />
-                            <input type="password" id="password_confirm" name="password_confirm" maxlength="500" required placeholder="re-enter your password *" /><br />
-                            
-                            <p>Password must have at least 12 characters, including one number, and one symbol</p>
-                            
-                            <input type="submit" class="primary-button" value="Continue" />
+
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" maxlength="255" required autocomplete="username" />
+
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" maxlength="500" required autocomplete="new-password" />
+
+                            <label for="password_confirm">Re-enter password</label>
+                            <input type="password" id="password_confirm" name="password_confirm" maxlength="500" required autocomplete="new-password" />
+
+                            <p class="field-hint">At least 12 characters, with one number and one symbol.</p>
+
+                            <p><input type="submit" class="primary-button" value="Continue" /></p>
                         </form>
 
                         <!--- starts hidden for ux, user shouldnt have to re-enter as a pre-existing user requesting new role --->
-                        <form id="profileForm" action="/api/signup.cfm" method="post" hidden>
+                        <form id="profileForm" class="stack" action="/api/signup.cfm" method="post" hidden
+                              data-confirm="Create this #lcase(roleLabel)# account?"
+                              data-confirm-ok="Create account">
                             <input type="hidden" name="timeZone" />
                             <input type="hidden" name="phase" value="create" />
                             <input type="hidden" name="state" value="#url.state#" />
-                            
-                            <h4>Tell us about yourself...</h4>
-                            <input type="text" id="fname" name="fname" maxlength="20" required placeholder="first name *" /><br />
-                            <input type="text" id="lname" name="lname" maxlength="30" required placeholder="last name *" /><br />
-                            <input type="date" id="date_of_birth" name="date_of_birth" required aria-label="date of birth" /><br />
-                            <input type="text" id="gender" name="gender" maxlength="20" required placeholder="gender *" /><br />
-                            <input type="text" id="race" name="race" maxlength="25" required placeholder="race *" /><br />
-                            <input type="submit" class="primary-button" value="Create #roleLabel# Account" />
+
+                            <h2>About you</h2>
+                            <label for="fname">First name</label>
+                            <input type="text" id="fname" name="fname" maxlength="20" required data-summary="First name" />
+
+                            <label for="lname">Last name</label>
+                            <input type="text" id="lname" name="lname" maxlength="30" required data-summary="Last name" />
+
+                            <label for="date_of_birth">Date of birth</label>
+                            <input type="date" id="date_of_birth" name="date_of_birth" required data-summary="Date of birth" />
+
+                            <label for="gender">Gender</label>
+                            <input type="text" id="gender" name="gender" maxlength="20" required data-summary="Gender" />
+
+                            <label for="race">Race</label>
+                            <input type="text" id="race" name="race" maxlength="25" required data-summary="Race" />
+
+                            <p><input type="submit" class="primary-button" value="Create #roleLabel# account" /></p>
                         </form>
 
-                        <p>Already have an account? <a href="signin.cfm">Sign In</a></p>
+                        <p class="auth-links">Already have an account? <a href="signin.cfm">Sign in</a></p>
                     </div>
 
                     <script>
@@ -121,7 +141,15 @@
                             );
                         }
 
+                        const signupMessage = document.getElementById("signupMessage");
+
+                        function showSignupMessage(text) {
+                            signupMessage.hidden = !text;
+                            signupMessage.textContent = text || "";
+                        }
+
                         async function submitSignup(form) {
+                            showSignupMessage("");
                             try {
                                 const formData = new FormData(form);
                                 if (form === profileForm) {
@@ -145,9 +173,12 @@
 
                                 if (result.redirect) { //authenticated
                                     window.location.assign(result.redirect);
+                                    return;
                                 }
+
+                                showSignupMessage(result.error || "Something went wrong. Please try again.");
                             } catch (error) {
-                                window.alert(`error occured: ${error}`);
+                                showSignupMessage("Something went wrong. Please try again.");
                             }
                         }
 

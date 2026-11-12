@@ -77,6 +77,7 @@
 
     <cfinclude template="../templates/navbar.cfm">
 
+    <div class="page">
     <h1>My Prescriptions</h1>
     <p>Review your prescriptions, instructions and medication schedule.</p>
 
@@ -102,6 +103,7 @@
         <cfif NOT shownRx.recordCount>
             <p>You have no #tab# prescriptions.</p>
         <cfelse>
+            <div class="table-scroll">
             <table border="1" cellpadding="6">
                 <thead>
                     <tr>
@@ -131,6 +133,7 @@
                     </cfloop>
                 </tbody>
             </table>
+            </div>
         </cfif>
 
         <cfif NOT structIsEmpty(selected)>
@@ -151,6 +154,7 @@
             </cfif>
         </cfif>
     </cfif>
+    </div>
 
 </body>
 </html>

@@ -36,6 +36,7 @@
         <cfinclude template="../templates/navbar.cfm">
 
         <cfoutput>
+        <div class="page-read">
             <!--- Breadcrumb and back link --->
             <p class="crumb">Calendar / Telehealth / Reminder details</p>
             <p><a class="back-link" href="#backLink#">&larr; Back to calendar</a></p>
@@ -100,6 +101,7 @@
                     </div>
                 </section>
             </cfif>
+        </div>
         </cfoutput>
     </body>
 </html>

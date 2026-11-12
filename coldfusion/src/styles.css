@@ -3,6 +3,8 @@ html {
     min-height: 100%;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
     margin: 0;
     padding: 1rem 1.5rem 2.5rem;
@@ -37,12 +39,13 @@ a:hover { color: #0c446e; }
     top: 0;
     z-index: 2;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    gap: 0.7rem 1.25rem;
     box-sizing: border-box;
     min-height: 3rem;
-    margin: -1rem -1.5rem 0.5rem;
-    padding: 0 1rem;
+    margin: -1rem -1.5rem 0.75rem;
+    padding: 0.45rem 1rem;
     background-color: #7eb4dc;
     border-bottom: 1px solid #4e94c6;
 }
@@ -69,8 +72,9 @@ a:hover { color: #0c446e; }
 
 .nav-links {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.1rem;
+    gap: 0.45rem 1.1rem;
 }
 
 .nav-links a {
@@ -106,7 +110,27 @@ a:hover { color: #0c446e; }
 
 .page-content { padding: 0; }
 
-.card { max-width: 28rem; }
+.page {
+    max-width: 70rem;
+    margin: 0 auto;
+}
+
+.page-narrow,
+.page-read {
+    max-width: 32rem;
+    margin: 0.35rem auto 0;
+}
+
+.page-read { max-width: 40rem; }
+
+.page-read .detail-section,
+.page-read .lede { max-width: none; }
+
+.card {
+    max-width: 28rem;
+    margin-left: auto;
+    margin-right: auto;
+}
 
 .card-subcontainer {
     border-top: 1px solid #b7d4ea;
@@ -114,7 +138,11 @@ a:hover { color: #0c446e; }
     padding-top: 0.65rem;
 }
 
-.form-stack { max-width: 26rem; }
+.form-stack {
+    max-width: 28rem;
+    margin-left: auto;
+    margin-right: auto;
+}
 
 .form-stack label {
     display: block;
@@ -131,6 +159,11 @@ a:hover { color: #0c446e; }
 input, select, textarea, button {
     font: inherit;
     color: inherit;
+    border-radius: 4px;
+}
+
+table, th, td,
+.nav-top-box {
     border-radius: 0;
 }
 
@@ -145,7 +178,16 @@ select,
 textarea {
     border: 1px solid #6aa3cc;
     background: #fff;
-    padding: 0.28rem 0.4rem;
+    padding: 0.4rem 0.5rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #1d6eab;
+    outline-offset: 1px;
 }
 
 button,
@@ -156,7 +198,7 @@ a.button-link {
     background: #e4f1fb;
     color: #173044;
     border: 1px solid #3f86b8;
-    padding: 0.22rem 0.6rem;
+    padding: 0.35rem 0.7rem;
     text-decoration: none;
     cursor: pointer;
 }
@@ -227,6 +269,7 @@ td.is-today {
     display: block;
     margin-top: 0.25rem;
     padding: 0.1rem 0.3rem;
+    border-radius: 2px;
     border-left: 3px solid #1d6eab;
     background: #e8f4fc;
     color: #14629e;
@@ -272,7 +315,6 @@ td.is-today {
 }
 
 .upcoming-list {
-    max-width: 48rem;
     border-top: 1px solid #b7d4ea;
 }
 
@@ -330,4 +372,194 @@ td.is-today {
 .error,
 .form-message {
     color: #9b2c2c;
+}
+
+.page-narrow label,
+.form-stack label,
+.auth label,
+.stack label {
+    display: block;
+    margin-top: 0.75rem;
+}
+
+.page-narrow input:not([type="hidden"]):not([type="submit"]),
+.page-narrow select,
+.page-narrow textarea,
+.form-stack input:not([type="hidden"]):not([type="submit"]),
+.form-stack select,
+.form-stack textarea,
+.auth input:not([type="hidden"]):not([type="submit"]),
+.auth select,
+.auth textarea,
+.stack input:not([type="hidden"]):not([type="submit"]),
+.stack select,
+.stack textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0.25rem;
+}
+
+.page-narrow br,
+.form-stack br,
+.auth br,
+.stack br { display: none; }
+
+.page-narrow form p,
+.form-stack form p { margin: 0.7rem 0; }
+
+small, .field-hint { color: #4a6d8c; }
+
+.table-scroll { overflow-x: auto; }
+
+.search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    margin: 0.6rem 0 1rem;
+}
+
+.search-row input[type="text"] { flex: 1 1 12rem; width: auto; }
+
+.auth {
+    max-width: 24rem;
+    margin: 1.75rem auto 0;
+    padding: 1.2rem 1.3rem 1.05rem;
+    background: #fff;
+    border: 1px solid #b7d4ea;
+    border-radius: 6px;
+}
+
+.auth-wide { max-width: 34rem; }
+
+.auth h1,
+.auth h2 { margin-top: 0.15rem; }
+
+.auth-links {
+    margin-top: 0.95rem;
+    font-size: 0.92rem;
+}
+
+.auth-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.auth-title-row h1,
+.auth-title-row h3 { margin: 0; }
+
+.role-choices {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.85rem 0 0.2rem;
+}
+
+a.role-choice {
+    display: block;
+    padding: 0.75rem 0.85rem 0.7rem;
+    border: 1px solid #b7d4ea;
+    border-radius: 6px;
+    background: #f7fbfe;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.role-choice:hover {
+    border-color: #3f86b8;
+    background: #eef6fc;
+    color: inherit;
+}
+
+.role-choice h3,
+.role-choice h4 { margin: 0 0 0.2rem; }
+
+.role-choice p { margin: 0 0 0.45rem; color: #4a6d8c; }
+
+.role-go { color: #14629e; font-weight: 600; }
+
+.confirm-dialog {
+    width: min(24rem, calc(100vw - 2rem));
+    margin: auto;
+    padding: 1rem 1.1rem 0.85rem;
+    border: 1px solid #6aa3cc;
+    border-radius: 6px;
+    background: #fff;
+    color: #173044;
+}
+
+.confirm-dialog::backdrop { background: rgba(23, 48, 68, 0.4); }
+
+.confirm-title { margin: 0 0 0.35rem; font-size: 1.05rem; }
+
+.confirm-detail { margin: 0.15rem 0 0.35rem; }
+
+.confirm-summary {
+    list-style: none;
+    margin: 0.55rem 0 0;
+    padding: 0.5rem 0 0;
+    border-top: 1px solid #d3e6f5;
+}
+
+.confirm-summary li { margin: 0.28rem 0; }
+
+.confirm-label {
+    display: block;
+    color: #4a6d8c;
+    font-size: 0.78rem;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+}
+
+.confirm-ok {
+    background: #1d6eab;
+    border-color: #185d90;
+    color: #fff;
+}
+
+.confirm-ok:hover {
+    background: #185d90;
+    color: #fff;
+}
+
+.confirm-ok.is-danger {
+    background: #9b2c2c;
+    border-color: #7f2424;
+    color: #fff;
+}
+
+.confirm-ok.is-danger:hover {
+    background: #7f2424;
+    color: #fff;
+}
+
+#iframe-container {
+    display: flex;
+    justify-content: center;
+}
+
+#iframe-container iframe { max-width: 100%; }
+
+@media (max-width: 800px) {
+    body { padding: 0.75rem 0.75rem 2rem; }
+
+    .nav-top-box { margin: -0.75rem -0.75rem 0.6rem; }
+
+    .nav-end {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    table.cal td { height: 4.4rem; padding: 0.25rem; }
+
+    .upcoming-item { flex-direction: column; gap: 0.4rem; }
+
+    .upcoming-actions { min-width: 0; }
 }

@@ -62,21 +62,22 @@
 <cfinclude template="../templates/navbar.cfm">
 
 <cfoutput>
-<div class="page-content">
-    <h1>Patient Search</h1>
+<div class="page-content page">
+    <h1>Patient search</h1>
 
-    <form method="get">
+    <form class="search-row" method="get">
         <select name="search_by">
             <option value="id" <cfif searchBy EQ "id">selected</cfif>>Patient ID</option>
             <option value="name" <cfif searchBy EQ "name">selected</cfif>>Name</option>
         </select>
-        <input type="text" name="q" value="#encodeForHTMLAttribute(searchTerm)#">
+        <input type="text" name="q" value="#encodeForHTMLAttribute(searchTerm)#" aria-label="Search">
         <button type="submit">Search</button>
     </form>
 
     <cfif NOT runQuery OR NOT patients.recordCount>
         <p>No patients found.</p>
     <cfelse>
+        <div class="table-scroll">
         <table border="1" cellpadding="6">
             <thead>
                 <tr>
@@ -108,6 +109,7 @@
                 </cfloop>
             </tbody>
         </table>
+        </div>
     </cfif>
 </div>
 </cfoutput>

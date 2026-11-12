@@ -103,12 +103,13 @@
 <cfinclude template="../templates/navbar.cfm">
 
 <cfoutput>
-<div class="page-content">
-    <h1>Prescription Entry</h1>
+<div class="page-content page-narrow">
+    <h1>Prescription entry</h1>
+    <p class="muted">This is saved to the patient's record.</p>
 
     <cfif message NEQ ""><p class="<cfif messageIsSuccess>notice<cfelse>form-message</cfif>">#encodeForHTML(message)#</p></cfif>
 
-    <form method="post">
+    <form method="post" data-confirm="Save this prescription?" data-confirm-ok="Save prescription">
         <input type="hidden" name="submitted" value="1">
 
         <cfset selectedPatientId = "">
@@ -120,7 +121,7 @@
 
         <p>
             <label>Patient<br>
-            <select name="patient_user_id">
+            <select name="patient_user_id" data-summary="Patient">
                 <cfloop query="patients">
                     <option value="#patients.user_id#"
                         <cfif selectedPatientId EQ patients.user_id>selected</cfif>
@@ -132,43 +133,43 @@
 
         <p>
             <label>Medication name<br>
-            <input type="text" name="name" value="#encodeForHTML(structKeyExists(form, 'name') ? form.name : '')#" required>
+            <input type="text" name="name" data-summary="Medication" value="#encodeForHTML(structKeyExists(form, 'name') ? form.name : '')#" required>
             </label>
         </p>
 
         <p>
             <label>Dosage amount<br>
-            <input type="text" name="dosage_amount" value="#encodeForHTML(structKeyExists(form, 'dosage_amount') ? form.dosage_amount : '0')#" required>
+            <input type="text" name="dosage_amount" data-summary="Dosage amount" value="#encodeForHTML(structKeyExists(form, 'dosage_amount') ? form.dosage_amount : '0')#" required>
             </label>
         </p>
 
         <p>
             <label>Dosage unit (e.g. mg, tablet)<br>
-            <input type="text" name="dosage_unit" value="#encodeForHTML(structKeyExists(form, 'dosage_unit') ? form.dosage_unit : 'tablet')#" required>
+            <input type="text" name="dosage_unit" data-summary="Dosage unit" value="#encodeForHTML(structKeyExists(form, 'dosage_unit') ? form.dosage_unit : 'tablet')#" required>
             </label>
         </p>
 
         <p>
             <label>Total quantity (e.g. tablets)<br>
-            <input type="number" name="total_medication_count" min="0" step="1" value="#encodeForHTML(structKeyExists(form, 'total_medication_count') ? form.total_medication_count : '')#" required>
+            <input type="number" name="total_medication_count" data-summary="Quantity" min="0" step="1" value="#encodeForHTML(structKeyExists(form, 'total_medication_count') ? form.total_medication_count : '')#" required>
             </label>
         </p>
 
         <p>
             <label>Instructions<br>
-            <textarea name="instructions" rows="3" cols="40" required>#encodeForHTML(structKeyExists(form, 'instructions') ? form.instructions : '')#</textarea>
+            <textarea name="instructions" data-summary="Instructions" rows="3" required>#encodeForHTML(structKeyExists(form, 'instructions') ? form.instructions : '')#</textarea>
             </label>
         </p>
 
         <p>
             <label>Start date<br>
-            <input type="date" name="start_date" value="#encodeForHTML(structKeyExists(form, 'start_date') ? form.start_date : application.userToday())#" required>
+            <input type="date" name="start_date" data-summary="Start date" value="#encodeForHTML(structKeyExists(form, 'start_date') ? form.start_date : application.userToday())#" required>
             </label>
         </p>
 
         <p>
             <label>End date<br>
-            <input type="date" name="end_date" value="#encodeForHTML(structKeyExists(form, 'end_date') ? form.end_date : '')#" required>
+            <input type="date" name="end_date" data-summary="End date" value="#encodeForHTML(structKeyExists(form, 'end_date') ? form.end_date : '')#" required>
             </label>
         </p>
 

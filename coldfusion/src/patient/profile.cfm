@@ -121,6 +121,7 @@
 
     <cfinclude template="../templates/navbar.cfm">
 
+    <div class="page-narrow">
     <h1>My Profile</h1>
 
     <cfif len(successMessage)>
@@ -139,25 +140,25 @@
     <cfif NOT patient.recordCount>
         <p>Your patient record could not be found. Please sign out and sign in again.</p>
     <cfelse>
-        <form method="post" action="profile.cfm">
+        <form method="post" action="profile.cfm" data-confirm="Save these changes?" data-confirm-ok="Save changes">
             <h2>Personal information</h2>
             <p>* Required fields</p>
 
             <p>
                 <label for="firstName">First name *</label><br>
-                <input type="text" id="firstName" name="firstName" required maxlength="#maxLen.firstName#"
+                <input type="text" id="firstName" name="firstName" data-summary="First name" required maxlength="#maxLen.firstName#"
                        value="#encodeForHTMLAttribute(shown.firstName)#">
             </p>
 
             <p>
                 <label for="lastName">Last name *</label><br>
-                <input type="text" id="lastName" name="lastName" required maxlength="#maxLen.lastName#"
+                <input type="text" id="lastName" name="lastName" data-summary="Last name" required maxlength="#maxLen.lastName#"
                        value="#encodeForHTMLAttribute(shown.lastName)#">
             </p>
 
             <p>
                 <label for="dateOfBirth">Date of birth *</label><br>
-                <input type="date" id="dateOfBirth" name="dateOfBirth" required
+                <input type="date" id="dateOfBirth" name="dateOfBirth" data-summary="Date of birth" required
                        max="#application.userToday()#"
                        value="#encodeForHTMLAttribute(shown.dob)#">
                 <span id="ageDisplay"></span>
@@ -165,19 +166,19 @@
 
             <p>
                 <label for="email">Email *</label><br>
-                <input type="email" id="email" name="email" required size="40" maxlength="#maxLen.email#"
+                <input type="email" id="email" name="email" data-summary="Email" required maxlength="#maxLen.email#"
                        value="#encodeForHTMLAttribute(shown.email)#">
             </p>
 
             <p>
                 <label for="gender">Gender *</label><br>
-                <input type="text" id="gender" name="gender" required maxlength="#maxLen.gender#"
+                <input type="text" id="gender" name="gender" data-summary="Gender" required maxlength="#maxLen.gender#"
                        value="#encodeForHTMLAttribute(shown.gender)#">
             </p>
 
             <p>
                 <label for="race">Race *</label><br>
-                <input type="text" id="race" name="race" required maxlength="#maxLen.race#"
+                <input type="text" id="race" name="race" data-summary="Race" required maxlength="#maxLen.race#"
                        value="#encodeForHTMLAttribute(shown.race)#">
             </p>
 
@@ -189,6 +190,7 @@
 
         <p><small>Last updated: #application.formatUserDateTime(patient.updated_at, "mmm d, yyyy h:nn tt")#</small></p>
     </cfif>
+    </div>
 
     <script>
         // Cancel reloads the page so the saved values come back

@@ -154,41 +154,40 @@
 
 
         <cfoutput>
+            <div class="form-stack">
             <cfif structKeyExists(url, "error")>
-                <h4 class="error">Error with submission: <br /> #url.error#</h4>
+                <p class="error">#encodeForHTML(url.error)#</p>
             </cfif>
             <cfif structKeyExists(url, "success")>
-                <h4 class="notice">#url.success#</h4>
+                <p class="notice">#encodeForHTML(url.success)#</p>
             </cfif>
-        
-            <div class="form-stack">
                 <datalist id="patientNames">
                     <cfloop query="patients">
                         <option value="(#patients.user_id#) #patients.first_name# #patients.last_name#">
                     </cfloop>
                 </datalist>
 
-                <h1>Patient Meeting Scheduler</h1> 
-                <form id="scheduleForm" action="?submit" method="POST">
-                    <label for="patient_input">Patient Name/ID</label><br />
+                <h1>Schedule a meeting</h1>
+                <p class="muted">Pick a patient and a time. You'll get a chance to review it before it's saved.</p>
+                <form id="scheduleForm" action="?submit" method="POST" data-confirm="Schedule this appointment?" data-confirm-ok="Schedule">
+                    <label for="patient_input">Patient name or ID</label>
                     
                     <cfif patientName != "">
-                        <input name="patient_input" id="patient_input" type="text" list="patientNames" value="(#patientId#) #patientName#" required>
+                        <input name="patient_input" id="patient_input" type="text" list="patientNames" data-summary="Patient" value="(#patientId#) #patientName#" required>
                     <cfelse> 
-                        <input name="patient_input" id="patient_input" type="text" list="patientNames" required>
+                        <input name="patient_input" id="patient_input" type="text" list="patientNames" data-summary="Patient" required>
                     </cfif>
-                    <br />
 
-                    <label for="meeting_title">Meeting title</label><br />
-                    <input type="text" id="meeting_title" name="meeting_title" required><br />
+                    <label for="meeting_title">Meeting title</label>
+                    <input type="text" id="meeting_title" name="meeting_title" data-summary="Title" required>
 
-                    <label for="start_time">Start Time</label><br />
-                    <input type="datetime-local" id="start_time" name="start_time" value="#application.formatUserDateTime(now(), "yyyy-MM-dd'T'HH:nn")#" required><br />
+                    <label for="start_time">Start time</label>
+                    <input type="datetime-local" id="start_time" name="start_time" data-summary="Starts" value="#application.formatUserDateTime(now(), "yyyy-MM-dd'T'HH:nn")#" required>
 
-                    <label for="end_time">End Time</label><br />
-                    <input type="datetime-local" id="end_time" name="end_time" value="#application.formatUserDateTime(dateAdd('n', 30, now()), "yyyy-MM-dd'T'HH:nn")#" required><br />
+                    <label for="end_time">End time</label>
+                    <input type="datetime-local" id="end_time" name="end_time" data-summary="Ends" value="#application.formatUserDateTime(dateAdd('n', 30, now()), "yyyy-MM-dd'T'HH:nn")#" required>
 
-                    <input type="submit" value="Schedule appointment"><br />
+                    <p><input type="submit" value="Schedule appointment"></p>
                 </form>
 
                 <a href="/doctor/patient-search.cfm">Back to Patient Search</a>
