@@ -49,6 +49,8 @@ if (cgi.request_method == "POST") {
                 }
                 shouldIssueToken = true;
                 responseBody = { redirect: application.authSuccessRedirect };
+            } else {
+                responseBody = { error: "Email or password is incorrect." };
             }
         } else {
             firstName = form.fname;
@@ -91,6 +93,7 @@ if (cgi.request_method == "POST") {
                 shouldIssueToken = true;
                 responseBody = { redirect: application.authSuccessRedirect };
             } catch (any error) {
+                responseBody = { error: "We couldn't create the account. Please try again." };
             }
         }
 

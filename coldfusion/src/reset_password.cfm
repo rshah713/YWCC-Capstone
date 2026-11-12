@@ -21,10 +21,6 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
     <body>
         <cfinclude template="templates/navbar.cfm">
 
-        <cfif structKeyExists(url, "error")>
-            <cfoutput><p>#encodeForHTML(url.error)#</p></cfoutput>
-        </cfif>
-
         <cfif url.state == "send_recovery_code" && cgi.request_method == "POST" && structKeyExists(form, "email") && form.email != "">
             <cfscript>
                 //check if user exists
@@ -123,31 +119,39 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
                 <cflocation url="reset_password.cfm" addtoken="false">
             </cfif>
 
-            <h2>Enter recovery code</h2>
-            <p>Enter the eight-character code senrt to your email. The code expires in 15 minutes.</p>
-            <form action="?state=user_input_code" method="post">
-                <label for="code">Recovery code</label><br />
-                <input type="text" id="code" name="code" minlength="8" maxlength="8" required /><br />
-                <input type="submit" value="Verify code" />
-            </form>
-            <a href="reset_password.cfm">Request another code</a><br />
-            <a href="signin.cfm">Back to sign in</a>
+            <div class="auth">
+                <h1>Enter your code</h1>
+                <p class="muted">Type the eight-character code from your email. It expires in 15 minutes.</p>
+                <cfif structKeyExists(url, "error")>
+                    <p class="error"><cfoutput>#encodeForHTML(url.error)#</cfoutput></p>
+                </cfif>
+                <form class="stack" action="?state=user_input_code" method="post">
+                    <label for="code">Recovery code</label>
+                    <input type="text" id="code" name="code" minlength="8" maxlength="8" required />
+                    <p><input type="submit" value="Verify code" /></p>
+                </form>
+                <p class="auth-links"><a href="reset_password.cfm">Request another code</a></p>
+                <p class="auth-links"><a href="signin.cfm">Back to sign in</a></p>
+            </div>
 
         <cfelseif url.state == "allow_reset">
             <cfif !structKeyExists(session, "allow_reset_for_user_id")>
                 <cflocation url="reset_password.cfm" addtoken="false">
             </cfif>
 
-            <h2>Reset password</h2>
-            <form id="resetForm" action="?state=reset_password" method="post">
-                <label for="password">New password</label><br />
-                <input type="password" id="password" name="password" minlength="12" maxlength="500" pattern="(?=.*\d)(?=.*[^\w\s]).{12,}" required /><br />
-                <label for="password_confirm">Confirm new password</label><br />
-                <input type="password" id="password_confirm" name="password_confirm" maxlength="500" required /><br />
-                <p>Password must have at least 12 characters, including one number and one symbol.</p>
-                <input type="submit" value="Reset password" />
-            </form>
-            <a href="signin.cfm">Back to sign in</a>
+            <div class="auth">
+                <h1>Choose a new password</h1>
+                <form id="resetForm" class="stack" action="?state=reset_password" method="post"
+                      data-confirm="Update your password?" data-confirm-ok="Update password">
+                    <label for="password">New password</label>
+                    <input type="password" id="password" name="password" minlength="12" maxlength="500" pattern="(?=.*\d)(?=.*[^\w\s]).{12,}" required autocomplete="new-password" />
+                    <label for="password_confirm">Confirm new password</label>
+                    <input type="password" id="password_confirm" name="password_confirm" maxlength="500" required autocomplete="new-password" />
+                    <p class="field-hint">At least 12 characters, with one number and one symbol.</p>
+                    <p><input type="submit" value="Reset password" /></p>
+                </form>
+                <p class="auth-links"><a href="signin.cfm">Back to sign in</a></p>
+            </div>
 
             <script>
                 const password = document.getElementById("password");
@@ -164,19 +168,26 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
             </script>
 
         <cfelseif url.state == "password_reset">
-            <h2>Password reset</h2>
-            <p>Your password has been updated.</p>
-            <a href="signin.cfm">Back to sign in</a>
+            <div class="auth">
+                <h1>Password updated</h1>
+                <p>You can sign in with the new password.</p>
+                <p class="auth-links"><a href="signin.cfm">Back to sign in</a></p>
+            </div>
 
         <cfelse>
-            <h2>Forgot Password</h2>
-            <p>Enter email associated with your account to send a recovery code</p>
-            <form action="?state=send_recovery_code" method="post">
-                <label for="email">Email</label><br />
-                <input type="email" id="email" name="email" maxlength="255" required /><br />
-                <input type="submit" value="Send recovery code" />
-            </form>
-            <a href="signin.cfm">Back to sign in</a>
+            <div class="auth">
+                <h1>Reset your password</h1>
+                <p class="muted">Enter the email on your account. We'll send a recovery code.</p>
+                <cfif structKeyExists(url, "error")>
+                    <p class="error"><cfoutput>#encodeForHTML(url.error)#</cfoutput></p>
+                </cfif>
+                <form class="stack" action="?state=send_recovery_code" method="post">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" maxlength="255" required autocomplete="username" />
+                    <p><input type="submit" value="Send recovery code" /></p>
+                </form>
+                <p class="auth-links"><a href="signin.cfm">Back to sign in</a></p>
+            </div>
         </cfif>
     </body>
 </html>
