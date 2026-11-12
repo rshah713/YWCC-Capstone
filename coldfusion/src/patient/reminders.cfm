@@ -181,6 +181,8 @@
 
     <cfinclude template="../templates/navbar.cfm">
 
+    <div class="page">
+    <div class="page-narrow">
     <cfif NOT patient.recordCount>
         <h1>Reminders</h1>
         <p>Your patient record could not be found. Please sign out and sign in again.</p>
@@ -208,7 +210,9 @@
             <p>You have no active prescriptions, so you can't create a reminder yet.
                <a href="prescriptions.cfm">View your prescriptions</a>.</p>
         <cfelse>
-            <form method="post" action="#baseUrl#" id="reminderForm">
+            <form method="post" action="#baseUrl#" id="reminderForm"
+                  data-confirm="#isEditing ? 'Update this reminder?' : 'Save this reminder?'#"
+                  data-confirm-ok="#isEditing ? 'Update reminder' : 'Save reminder'#">
                 <h2>Reminder information</h2>
                 <p>* Required fields</p>
 
@@ -219,7 +223,7 @@
 
                 <p>
                     <label for="prescriptionId">Medication *</label><br>
-                    <select id="prescriptionId" name="prescriptionId" required>
+                    <select id="prescriptionId" name="prescriptionId" data-summary="Medication" required>
                         <option value="">Select a prescribed medication</option>
                         <cfloop query="activeRx">
                             <option value="#activeRx.prescription_id#" <cfif activeRx.prescription_id EQ shown.rxId>selected</cfif>>
@@ -232,14 +236,14 @@
 
                 <p>
                     <label for="reminderDate">Date *</label><br>
-                    <input type="date" id="reminderDate" name="reminderDate" required
+                    <input type="date" id="reminderDate" name="reminderDate" data-summary="Date" required
                            min="#application.userToday()#"
                            value="#encodeForHTMLAttribute(shown.date)#">
                 </p>
 
                 <p>
                     <label for="reminderTime">Time *</label><br>
-                    <input type="time" id="reminderTime" name="reminderTime" required
+                    <input type="time" id="reminderTime" name="reminderTime" data-summary="Time" required
                            value="#encodeForHTMLAttribute(shown.time)#">
                 </p>
 
@@ -249,12 +253,14 @@
                 </p>
             </form>
         </cfif>
+    </div>
 
         <!--- ===== Upcoming reminders ===== --->
         <h2>Upcoming Reminders (#upcoming.recordCount#)</h2>
         <cfif NOT upcoming.recordCount>
             <p>You have no upcoming reminders.</p>
         <cfelse>
+            <div class="table-scroll">
             <table border="1" cellpadding="6">
                 <thead>
                     <tr>
@@ -272,7 +278,11 @@
                             <td>#application.formatUserDateTime(upcoming.reminder_dtz, "h:nn tt")#</td>
                             <td>
                                 <a href="#baseUrl#?edit=#upcoming.id#">Edit</a>
-                                <form method="post" action="#baseUrl#" class="deleteForm" style="display:inline">
+                                <form method="post" action="#baseUrl#" class="deleteForm" style="display:inline"
+                                      data-confirm="Delete this reminder?"
+                                      data-confirm-detail="This can't be undone."
+                                      data-confirm-ok="Delete"
+                                      data-confirm-tone="danger">
                                     <input type="hidden" name="formAction" value="delete">
                                     <input type="hidden" name="reminderId" value="#upcoming.id#">
                                     <button type="submit">Delete</button>
@@ -282,6 +292,7 @@
                     </cfloop>
                 </tbody>
             </table>
+            </div>
         </cfif>
 
         <!--- ===== Past reminders ===== --->
@@ -289,6 +300,7 @@
         <cfif NOT past.recordCount>
             <p>You have no past reminders.</p>
         <cfelse>
+            <div class="table-scroll">
             <table border="1" cellpadding="6">
                 <thead>
                     <tr>
@@ -305,7 +317,11 @@
                             <td>#application.formatUserDateTime(past.reminder_dtz, "mmm d, yyyy")#</td>
                             <td>#application.formatUserDateTime(past.reminder_dtz, "h:nn tt")#</td>
                             <td>
-                                <form method="post" action="#baseUrl#" class="deleteForm" style="display:inline">
+                                <form method="post" action="#baseUrl#" class="deleteForm" style="display:inline"
+                                      data-confirm="Delete this reminder?"
+                                      data-confirm-detail="This can't be undone."
+                                      data-confirm-ok="Delete"
+                                      data-confirm-tone="danger">
                                     <input type="hidden" name="formAction" value="delete">
                                     <input type="hidden" name="reminderId" value="#past.id#">
                                     <button type="submit">Delete</button>
@@ -315,8 +331,11 @@
                     </cfloop>
                 </tbody>
             </table>
+            </div>
         </cfif>
     </cfif>
+    <cfif NOT patient.recordCount></div></cfif>
+    </div>
 
     <script>
         document.getElementById("reminderForm")?.addEventListener("formdata", function (event) {
@@ -328,13 +347,6 @@
         // Cancel clears the form (and leaves edit mode)
         document.getElementById("cancelBtn")?.addEventListener("click", function () {
             window.location.href = "#baseUrl#";
-        });
-
-        // Ask before deleting
-        document.querySelectorAll(".deleteForm").forEach(function (f) {
-            f.addEventListener("submit", function (e) {
-                if (!confirm("Delete this reminder?")) e.preventDefault();
-            });
         });
     </script>
 

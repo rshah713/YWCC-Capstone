@@ -27,18 +27,22 @@
 
     <body>
         <cfinclude template="templates/navbar.cfm">
-        <div class="card">
-            <h2>Today I'm a</h2>
-            <p>Select which account you'd like to use for the current login session</p> <br />
+        <div class="auth auth-wide">
+            <h1>Which workspace?</h1>
+            <p class="muted">This account can sign in as a patient or a doctor. Pick one for this session.</p>
 
-            <cfoutput>
-                <cfloop list="patient,doctor" index="roleChoice">                
-                    <div>
-                        <h4>#roleChoice#</h4>
-                        <button onclick="window.location.href='?choice=#roleChoice#'">Continue as a #roleChoice#</button>
-                    </div>
-                </cfloop>
-            </cfoutput>
+            <div class="role-choices">
+                <a class="role-choice" href="?choice=patient">
+                    <h3>Patient</h3>
+                    <p>Appointments, prescriptions, and medication reminders.</p>
+                    <span class="role-go">Continue as a patient</span>
+                </a>
+                <a class="role-choice" href="?choice=doctor">
+                    <h3>Doctor</h3>
+                    <p>Patient search, prescriptions, and the meeting schedule.</p>
+                    <span class="role-go">Continue as a doctor</span>
+                </a>
+            </div>
         </div>
     </body>
 </html>

@@ -81,25 +81,28 @@
     <body>
         <cfinclude template="templates/navbar.cfm" >
 
-        <h1>Sign in</h1>
-        
-        <form action="signin.cfm" method="POST">
-            <input type="hidden" name="timeZone" id="timeZone">
-            <label for="email">Email*</label><br>
-            <input name="email" id="email" type="email" required /><br>
+        <div class="auth">
+            <h1>Sign in</h1>
+            <p class="muted">Use the email and password on your account.</p>
 
-            <label for="password">Password*</label><br>
-            <input name="password" id="password" type="password" required /><br>
-            
-            <input type="submit" value="Sign in" /><br />
+            <form class="stack" action="signin.cfm" method="POST">
+                <input type="hidden" name="timeZone" id="timeZone">
+                <label for="email">Email</label>
+                <input name="email" id="email" type="email" required autocomplete="username" />
 
-            <a href="reset_password.cfm">Forgot Password</a><br />
-            <p>Don't have an account? <a href="signup.cfm">Sign up</a></p>
-            
-            <cfif structKeyExists(url, "state") && url.state == "invalid">
-                <p class="error">Email or password is incorrect, please try again or <a href="reset_password.cfm">reset your password</a></p>
-            </cfif>
-        </form>
+                <label for="password">Password</label>
+                <input name="password" id="password" type="password" required autocomplete="current-password" />
+
+                <cfif structKeyExists(url, "state") && url.state == "invalid">
+                    <p class="error">That email or password didn't match. Try again, or reset your password.</p>
+                </cfif>
+
+                <p><input type="submit" value="Sign in" /></p>
+            </form>
+
+            <p class="auth-links"><a href="reset_password.cfm">Forgot your password?</a></p>
+            <p class="auth-links">Need an account? <a href="signup.cfm">Sign up</a></p>
+        </div>
         <script>
             document.getElementById("timeZone").value = Intl.DateTimeFormat().resolvedOptions().timeZone;
         </script>
