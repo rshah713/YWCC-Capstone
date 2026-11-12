@@ -1,0 +1,14 @@
+{
+    "datasources": {
+        "medical_management_app": {
+            "dbdriver": "${DBDRIVER}",
+            "host": "${DATABASE_HOST}",
+            "port": 1433,
+            "database": "${DATABASE_NAME}",
+            "username": "${DATABASE_USERNAME}",
+            "password": "${DATABASE_PASSWORD}",
+            "connectionLimit": "${DATABASE_CONNECTION_LIMIT}",
+            "custom": "${DATABASE_CUSTOM_CONFIG_STRING}"
+        }
+    }
+}

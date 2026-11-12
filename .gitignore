@@ -1,3 +1,8 @@
+.env
+*.env
+.ignore
+/coldfusion/modules/
+
 # Compiled class file
 *.class
 

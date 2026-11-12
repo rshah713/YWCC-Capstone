@@ -1,0 +1,23 @@
+{
+    "name":"medical_management_app",
+    "openBrowser":"false",
+    "web":{
+        "http":{
+            "port":"${PORT:9091}"
+        },
+        "webroot":"src"
+    },
+    "cfconfig":{
+        "file":".cfconfig.json"
+    },
+    "app":{
+        "cfengine":"adobe@2025"
+    },
+    "jvm":{
+        "javaVersion":"openjdk21",
+        "args":["-Duser.timezone=UTC"]
+    },
+    "scripts":{
+        "onServerInitialInstall":"cfpm install sqlserver"
+    }
+}
