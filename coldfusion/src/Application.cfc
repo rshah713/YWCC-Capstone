@@ -47,6 +47,8 @@ component {
         application.jwtSecretKey = server.system.environment.JWT_SECRET_KEY;
         application.jwtInstance = new jwtcfml.models.jwt();
         
+        application.resendApiKey = server.system.environment.RESEND_API_KEY;
+        
         return true;
     }
 

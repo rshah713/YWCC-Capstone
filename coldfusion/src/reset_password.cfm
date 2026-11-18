@@ -2,6 +2,9 @@
     if(structKeyExists(session, "role") && session.role != "") {
         location(url=application.authSuccessRedirect, addToken=false);
     }
+
+    mail = new components.Mail("noreply");
+
 </cfscript>
 
 <cfparam name="url.state" default="">
@@ -41,13 +44,14 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
                     location(url="?error=#urlEncodedFormat(errmsg)#", addToken=false);
                 }
 
-                //TODO: actually use resend api, currently mocked to set all codes to 00000000 so we dont have to guess during iteration
+                refresh_token = randRange(10000000, 99999999).toString() // keep it simple for now, TODO make it more secure with alpha if needed
+
                 queryExecute(
                     "INSERT INTO [password_refresh] (user_id, password_refresh_token, password_refresh_expiry)
                     VALUES (:user_id, :refresh_token, :expiry)",
                     {
                         user_id: { cfsqltype: "cf_sql_bigint", value: res.user_id[1] },
-                        refresh_token: { cfsqltype: "cf_sql_nvarchar", value: "00000000" }, //TODO dont hardcode once resend
+                        refresh_token: { cfsqltype: "cf_sql_nvarchar", value: refresh_token },
                         expiry: { cfsqltype: "cf_sql_timestamp", value: dateAdd("n", 15, now()) }
                     },
                     {
@@ -55,12 +59,26 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
                     }
                 );
 
-                //imagine me sending an email with the code here
+                currentURL = getPageContext().getRequest().getRequestURL().toString();
+                recoveryURL = currentURL & "?state=code_sent";
+
+                mail.send(
+                    subject="confirm your email", 
+                    body="
+                    <h2>MedManage</h2>
+                    <br /><br />
+                    <h3>Do not share this code with anyone</h3>
+                    <h1>Token: #refresh_token#</h1>
+                    <br /><br />
+                    <h4><a href=#recoveryURL#>Return to webpage to enter token</a><h4>
+                    ", 
+                    toAddr=form.email
+                );
 
                 structDelete(session, "allow_reset_for_user_id");
                 
                 session.reset_test_user_id = res.user_id[1];
-                location(url="?state=code_sent", addToken=false);
+                location(url=recoveryURL, addToken=false);
             </cfscript>
 
         <cfelseif url.state == "user_input_code" && cgi.request_method == "POST" && structKeyExists(session, "reset_test_user_id") && structKeyExists(form, "code") && len(form.code)>
