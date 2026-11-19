@@ -48,8 +48,35 @@ component {
         application.jwtInstance = new jwtcfml.models.jwt();
         
         application.resendApiKey = server.system.environment.RESEND_API_KEY;
+
+        // Email medication and meeting reminders when they are due (see tasks/send_reminders.cfm)
+        registerReminderTask();
         
         return true;
+    }
+
+    // Creates (or updates) a ColdFusion scheduled task that runs
+    // tasks/send_reminders.cfm on this server every 60 seconds.
+    // Requires the ColdFusion scheduler package: box cfpm install scheduler
+    private void function registerReminderTask() {
+        try {
+            cfschedule(
+                action = "update",
+                task = "MedManage - send medication reminders",
+                operation = "HTTPRequest",
+                url = "http://127.0.0.1:#cgi.server_port#/tasks/send_reminders.cfm",
+                startDate = dateFormat(now(), "mm/dd/yyyy"),
+                startTime = "00:00",
+                interval = "60",
+                requestTimeout = "60"
+            );
+
+            // If ColdFusion suspended the task earlier (for example after a blocked run), start it again
+            cfschedule(action = "resume", task = "MedManage - send medication reminders");
+        } catch (any e) {
+            // Don't stop the app from starting if the scheduler isn't available
+            writeLog(file="reminders", type="error", text="Could not register reminder task: #e.message#");
+        }
     }
 
 }

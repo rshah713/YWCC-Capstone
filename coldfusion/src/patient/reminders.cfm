@@ -97,8 +97,8 @@
                     <cfquery datasource="#dsn#" result="updateResult">
                         UPDATE medication_reminder
                         SET prescription_id = <cfqueryparam value="#rxId#" cfsqltype="cf_sql_bigint">,
-                            reminder_dtz    = <cfqueryparam value="#form.reminderAt#" cfsqltype="cf_sql_timestamp">
-                        WHERE id = <cfqueryparam value="#form.reminderId#" cfsqltype="cf_sql_bigint">
+                            reminder_dtz    = <cfqueryparam value="#form.reminderAt#" cfsqltype="cf_sql_timestamp">,
+                            sent_at         = NULL  <!--- time changed, so email it again at the new time --->                        WHERE id = <cfqueryparam value="#form.reminderId#" cfsqltype="cf_sql_bigint">
                           AND patient_user_id = <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
                     </cfquery>
                     <cfif updateResult.recordCount EQ 1>
