@@ -18,6 +18,6 @@
         "args":["-Duser.timezone=UTC"]
     },
     "scripts":{
-        "onServerInitialInstall":"cfpm install sqlserver,mail"
+        "onServerInitialInstall":"cfpm install sqlserver,mail,scheduler"
     }
 }

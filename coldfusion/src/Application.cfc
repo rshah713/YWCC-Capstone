@@ -49,30 +49,40 @@ component {
         
         application.resendApiKey = server.system.environment.RESEND_API_KEY;
 
-        // Email medication and meeting reminders when they are due (see tasks/send_reminders.cfm)
-        registerReminderTask();
+        // Register the reminder email task in a separate thread, so app startup
+        // doesn't wait on the scheduler (see tasks/ReminderTask.cfc)
+        thread name="medmanageRegisterReminders_#createUUID()#" action="run" {
+            registerReminderTask();
+        }
         
         return true;
     }
 
-    // Creates (or updates) a ColdFusion scheduled task that runs
-    // tasks/send_reminders.cfm on this server every 60 seconds.
+    // Creates (or updates) a ColdFusion scheduled task that calls
+    // tasks/ReminderTask.cfc every 60 seconds. No web request, so no
+    // security-settings.json change is needed.
     // Requires the ColdFusion scheduler package: box cfpm install scheduler
     private void function registerReminderTask() {
         try {
+            // Remove the old URL-based version of this task, if this server has it
+            try {
+                cfschedule(action = "delete", task = "MedManage - send medication reminders");
+            } catch (any e) {
+                // It didn't exist, which is fine
+            }
+
             cfschedule(
                 action = "update",
-                task = "MedManage - send medication reminders",
-                operation = "HTTPRequest",
-                url = "http://127.0.0.1:#cgi.server_port#/tasks/send_reminders.cfm",
+                task = "MedManage reminder emails",
+                mode = "application",
+                eventHandler = "tasks.ReminderTask",
                 startDate = dateFormat(now(), "mm/dd/yyyy"),
                 startTime = "00:00",
-                interval = "60",
-                requestTimeout = "60"
+                interval = "60"
             );
 
-            // If ColdFusion suspended the task earlier (for example after a blocked run), start it again
-            cfschedule(action = "resume", task = "MedManage - send medication reminders");
+            // If ColdFusion paused the task earlier, start it again
+            cfschedule(action = "resume", task = "MedManage reminder emails", mode = "application");
         } catch (any e) {
             // Don't stop the app from starting if the scheduler isn't available
             writeLog(file="reminders", type="error", text="Could not register reminder task: #e.message#");
