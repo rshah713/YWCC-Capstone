@@ -6,10 +6,14 @@
             return this;
         }
 
+        // spool = true (default): the email is queued and sent in the background.
+        // spool = false: sent right away, so a failure throws an error the caller can catch
+        //                (used by the reminder task so failed reminders can be retried).
         public void function send(
             required string subject,
             required string body,
-            required string toAddr
+            required string toAddr,
+            boolean spool = true
         ) {
             cfmail(
                 to=arguments.toAddr,
@@ -20,7 +24,8 @@
                 port="465",
                 useSSL="true",
                 username="resend",
-                password=application.resendApiKey
+                password=application.resendApiKey,
+                spoolEnable=arguments.spool
             ) {
                 writeOutput(arguments.body);
             }
