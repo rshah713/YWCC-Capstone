@@ -28,11 +28,28 @@ REPO_DIR="${REPO_DIR:-$HOME/YWCC-Capstone}"
 BRANCH="${BRANCH:-main}"
 CF_DIR="${CF_DIR:-$REPO_DIR/coldfusion}"
 JITSI_DIR="${JITSI_DIR:-$REPO_DIR/jitsi/jitsi-docker-jitsi-meet-fca3e3a}"
-# These match coldfusion/.infisical.yaml and the Jitsi folder's .infisical.yaml
+# Which apps run on THIS server. If ColdFusion and Jitsi are on separate EC2
+# instances, set the other one to "no" in that server's ~/.medmanage-deploy.env
+DEPLOY_COLDFUSION="${DEPLOY_COLDFUSION:-yes}"
+DEPLOY_JITSI="${DEPLOY_JITSI:-yes}"
+
+# Infisical settings. The names Matt uses (INFISICAL_UNIVERSAL_AUTH_CLIENT_ID,
+# INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET, INFISICAL_ENVIRONMENT, INFISICAL_SECRET_PATH)
+# can be pasted into the env file as-is.
+INFISICAL_CLIENT_ID="${INFISICAL_CLIENT_ID:-${INFISICAL_UNIVERSAL_AUTH_CLIENT_ID:-}}"
+INFISICAL_CLIENT_SECRET="${INFISICAL_CLIENT_SECRET:-${INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET:-}}"
 INFISICAL_PROJECT_ID="${INFISICAL_PROJECT_ID:-e2c3147d-3aa8-41d8-a52c-412c78918064}"
-INFISICAL_ENV="${INFISICAL_ENV:-dev}"
+INFISICAL_ENV="${INFISICAL_ENV:-${INFISICAL_ENVIRONMENT:-prod}}"
 CF_SECRETS_PATH="${CF_SECRETS_PATH:-/internal_secrets/coldfusion_stack}"
 JITSI_SECRETS_PATH="${JITSI_SECRETS_PATH:-/internal_secrets/jitsi_stack}"
+# If this server runs only one app and INFISICAL_SECRET_PATH is set, use it for that app
+if [ -n "${INFISICAL_SECRET_PATH:-}" ]; then
+    if [ "$DEPLOY_COLDFUSION" = "yes" ] && [ "$DEPLOY_JITSI" != "yes" ]; then
+        CF_SECRETS_PATH="$INFISICAL_SECRET_PATH"
+    elif [ "$DEPLOY_JITSI" = "yes" ] && [ "$DEPLOY_COLDFUSION" != "yes" ]; then
+        JITSI_SECRETS_PATH="$INFISICAL_SECRET_PATH"
+    fi
+fi
 LOG_FILE="${LOG_FILE:-$HOME/deploy.log}"
 LOCK_FILE="${LOCK_FILE:-/tmp/medmanage-deploy.lock}"
 
@@ -72,7 +89,7 @@ REMOTE=$(git rev-parse "origin/$BRANCH")
 if [ "$LOCAL" = "$REMOTE" ] && [ "$FORCE" = "no" ]; then
     exit 0   # nothing new, leave everything running
 fi
-log "===== Deploying $BRANCH: ${LOCAL:0:7} -> ${REMOTE:0:7} (force=$FORCE) ====="
+log "===== Deploying $BRANCH: ${LOCAL:0:7} -> ${REMOTE:0:7} (force=$FORCE, coldfusion=$DEPLOY_COLDFUSION, jitsi=$DEPLOY_JITSI) ====="
 
 # ---------- Infisical login (only when there is something to deploy) ----------
 # If a machine identity is set in the env file, log in with it (works from cron).
@@ -92,10 +109,12 @@ with_jitsi_secrets() {
 }
 
 # ---------- 2. Stop the running apps before replacing their files ----------
-log "Stopping ColdFusion"
-(cd "$CF_DIR" && box server stop) || log "ColdFusion was not running (that's OK)"
+if [ "$DEPLOY_COLDFUSION" = "yes" ]; then
+    log "Stopping ColdFusion"
+    (cd "$CF_DIR" && box server stop) || log "ColdFusion was not running (that's OK)"
+fi
 
-if [ -d "$JITSI_DIR" ]; then
+if [ "$DEPLOY_JITSI" = "yes" ] && [ -d "$JITSI_DIR" ]; then
     log "Stopping Jitsi"
     (cd "$JITSI_DIR" && with_jitsi_secrets docker compose down) || log "Jitsi was not running (that's OK)"
 fi
@@ -108,26 +127,28 @@ git reset --hard --quiet "origin/$BRANCH"
 log "Code is now at $(git rev-parse --short HEAD): $(git log -1 --pretty=%s)"
 
 # ---------- 4. Start ColdFusion with secrets from Infisical ----------
-log "Starting ColdFusion"
-cd "$CF_DIR"
-box install
-infisical run "${INFISICAL_ARGS[@]}" --path="$CF_SECRETS_PATH" -- box server start medical_management_app --force
+if [ "$DEPLOY_COLDFUSION" = "yes" ]; then
+    log "Starting ColdFusion"
+    cd "$CF_DIR"
+    box install
+    infisical run "${INFISICAL_ARGS[@]}" --path="$CF_SECRETS_PATH" -- box server start medical_management_app --force
 
-# Give ColdFusion time to start, then check the sign-in page responds
-sleep 30
-if curl -fsS -o /dev/null "http://127.0.0.1:9091/signin.cfm"; then
-    log "ColdFusion is responding"
-else
-    log "WARNING: ColdFusion started but /signin.cfm is not responding yet. Check: box server log"
+    # Give ColdFusion time to start, then check the sign-in page responds
+    sleep 30
+    if curl -fsS -o /dev/null "http://127.0.0.1:9091/signin.cfm"; then
+        log "ColdFusion is responding"
+    else
+        log "WARNING: ColdFusion started but /signin.cfm is not responding yet. Check: box server log"
+    fi
 fi
 
 # ---------- 5. Update and start Jitsi with secrets from Infisical ----------
-if [ -d "$JITSI_DIR" ]; then
+if [ "$DEPLOY_JITSI" = "yes" ] && [ -d "$JITSI_DIR" ]; then
     log "Updating and starting Jitsi"
     cd "$JITSI_DIR"
     with_jitsi_secrets docker compose pull
     with_jitsi_secrets docker compose up -d
-else
+elif [ "$DEPLOY_JITSI" = "yes" ]; then
     log "No Jitsi folder at $JITSI_DIR, skipping Jitsi"
 fi
 
