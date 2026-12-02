@@ -38,6 +38,7 @@ component {
         application.datasourceName = this.datasource;
         application.logoPath = this.logoPath;
         application.environmentSlug = server.system.environment.APP_ENV_SLUG;
+        application.baseUrl = server.system.environment.APP_BASE_URL;
         application.jitsiHost = server.system.environment.JITSI_HOSTNAME;
         
         //uiux logic

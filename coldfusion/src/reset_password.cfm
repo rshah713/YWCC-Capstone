@@ -59,8 +59,7 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
                     }
                 );
 
-                currentURL = getPageContext().getRequest().getRequestURL().toString();
-                recoveryURL = currentURL & "?state=code_sent";
+                recoveryURL = application.baseUrl & "/reset_password.cfm?state=code_sent";
 
                 mail.send(
                     subject="confirm your email", 
@@ -70,7 +69,7 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
                     <h3>Do not share this code with anyone</h3>
                     <h1>Token: #refresh_token#</h1>
                     <br /><br />
-                    <h4><a href=#recoveryURL#>Return to webpage to enter token</a><h4>
+                    <h4><a href=""#encodeForHTMLAttribute(recoveryURL)#"">Return to webpage to enter token</a></h4>
                     ", 
                     toAddr=form.email
                 );
@@ -78,7 +77,7 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
                 structDelete(session, "allow_reset_for_user_id");
                 
                 session.reset_test_user_id = res.user_id[1];
-                location(url=recoveryURL, addToken=false);
+                location(url="?state=code_sent", addToken=false);
             </cfscript>
 
         <cfelseif url.state == "user_input_code" && cgi.request_method == "POST" && structKeyExists(session, "reset_test_user_id") && structKeyExists(form, "code") && len(form.code)>
