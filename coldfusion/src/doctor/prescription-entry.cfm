@@ -19,20 +19,23 @@
     <cfif NOT len(trim(form.name))>
         <cfset arrayAppend(errors, "Medication name is required.")>
     </cfif>
-    <!--- Dosage is typed as one value like "2 mg", "0.5 g" or "1 tablet".
-          It's split into the number (dosage_amount) and the unit (dosage_unit) to save. --->
+    <!--- Dosage is typed as one value like "2 mg", "500 mg" or "1 tablet".
+          It's split into the number (dosage_amount) and the unit (dosage_unit) to save.
+          dosage_amount is a whole-number (bigint) column, so decimals are rejected instead of being cut off. --->
     <cfset dosageText = structKeyExists(form, "dosage") ? trim(form.dosage) : "">
     <cfset dosageAmount = "">
     <cfset dosageUnit = "">
-    <cfset dosageParts = reFind("^([0-9]*\.?[0-9]+)\s*([A-Za-z].*)$", dosageText, 1, true)>
+    <cfset dosageParts = reFind("^([0-9]+)\s*([A-Za-z].*)$", dosageText, 1, true)>
     <cfif dosageParts.pos[1] GT 0>
         <cfset dosageAmount = mid(dosageText, dosageParts.pos[2], dosageParts.len[2])>
         <cfset dosageUnit = trim(mid(dosageText, dosageParts.pos[3], dosageParts.len[3]))>
     </cfif>
     <cfif NOT len(dosageText)>
         <cfset arrayAppend(errors, "Dosage is required, like 2 mg or 1 tablet.")>
+    <cfelseif reFind("^[0-9]*[.,][0-9]", dosageText)>
+        <cfset arrayAppend(errors, "Dosage must be a whole number for now. Use a smaller unit instead, like 500 mg instead of 0.5 g.")>
     <cfelseif NOT len(dosageAmount)>
-        <cfset arrayAppend(errors, "Enter the dosage as a number and a unit, like 2 mg or 1 tablet.")>
+        <cfset arrayAppend(errors, "Enter the dosage as a whole number and a unit, like 2 mg or 1 tablet.")>
     <cfelseif val(dosageAmount) LTE 0>
         <cfset arrayAppend(errors, "Dosage must be greater than 0.")>
     <cfelseif len(dosageUnit) GT 50>
@@ -76,7 +79,7 @@
                 SELECT ISNULL(MAX(prescription_id), 0) + 1,
                     <cfqueryparam value="#form.name#" cfsqltype="cf_sql_varchar">,
                     <cfqueryparam value="#form.instructions#" cfsqltype="cf_sql_varchar">,
-                    <cfqueryparam value="#dosageAmount#" cfsqltype="cf_sql_decimal" scale="2">,
+                    <cfqueryparam value="#dosageAmount#" cfsqltype="cf_sql_bigint">,
                     <cfqueryparam value="#dosageUnit#" cfsqltype="cf_sql_varchar">,
                     <cfqueryparam value="#form.total_medication_count#" cfsqltype="cf_sql_integer">,
                     <cfqueryparam value="#form.start_date#" cfsqltype="cf_sql_date">,
@@ -153,7 +156,7 @@
         </p>
 
         <p>
-            <label>Dosage (e.g. 2 mg, 0.5 g, 1 tablet)<br>
+            <label>Dosage, whole numbers only (e.g. 2 mg, 500 mg, 1 tablet)<br>
             <input type="text" name="dosage" data-summary="Dosage" placeholder="2 mg" maxlength="60" value="#encodeForHTML(structKeyExists(form, 'dosage') ? form.dosage : '')#" required>
             </label>
         </p>
