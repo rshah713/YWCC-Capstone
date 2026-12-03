@@ -26,7 +26,7 @@
     SELECT prescription_id, name, dosage_amount, dosage_unit
     FROM prescription
     WHERE patient_user_id = <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
-      AND end_datetz >= SYSDATETIMEOFFSET()
+      AND CAST(end_datetz AS date) >= <cfqueryparam value="#application.userToday()#" cfsqltype="cf_sql_date">
     ORDER BY name
 </cfquery>
 
