@@ -47,8 +47,9 @@
             location(url="?error=#urlEncodedFormat('user not recognized, please try again')#", addtoken=false );
         }
 
-        if(form.start_time > form.end_time || form.start_time < now()) {
-            location(url="?error=#urlEncodedFormat('dates cannot be in the past, start must be later than end')#", addtoken=false );
+        // >= also blocks a meeting that starts and ends at the same time (0 minutes)
+        if(form.start_time >= form.end_time || form.start_time < now()) {
+            location(url="?error=#urlEncodedFormat('dates cannot be in the past, end must be later than start')#", addtoken=false );
         }
 
         if(res.user_id == session.user_id) {

@@ -188,7 +188,7 @@ state=allow_reset -> reset_password (update password, clear session) -> state=pa
         <cfelseif url.state == "password_reset">
             <div class="auth">
                 <h1>Password updated</h1>
-                <p>You can sign in with the new password.</p>
+                <p class="notice">You can sign in with the new password.</p>
                 <p class="auth-links"><a href="signin.cfm">Back to sign in</a></p>
             </div>
 
