@@ -193,7 +193,7 @@
         <p>Patient: #encodeForHTML(patient.first_name & " " & patient.last_name)#</p>
 
         <cfif len(successMessage)>
-            <p><strong>#encodeForHTML(successMessage)#</strong></p>
+            <p class="notice"><strong>#encodeForHTML(successMessage)#</strong></p>
         </cfif>
 
         <cfif arrayLen(errors)>

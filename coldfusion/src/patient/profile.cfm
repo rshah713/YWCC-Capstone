@@ -125,7 +125,7 @@
     <h1>My Profile</h1>
 
     <cfif len(successMessage)>
-        <p><strong>#encodeForHTML(successMessage)#</strong></p>
+        <p class="notice"><strong>#encodeForHTML(successMessage)#</strong></p>
     </cfif>
 
     <cfif arrayLen(errors)>
