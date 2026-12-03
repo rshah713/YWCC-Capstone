@@ -81,7 +81,9 @@
                 <cfset arrayAppend(errors, "Your patient record was not found, so nothing was saved.")>
             </cfif>
             <cfcatch type="database">
-                <cfset arrayAppend(errors, "The database could not save your changes: #cfcatch.message# #cfcatch.detail#")>
+                <!--- Keep the real error in the log, show the patient a simple message --->
+                <cflog file="medmanage" type="error" text="Profile save failed: #cfcatch.message# #cfcatch.detail#">
+                <cfset arrayAppend(errors, "Something went wrong saving your changes. Please try again.")>
             </cfcatch>
         </cftry>
     </cfif>

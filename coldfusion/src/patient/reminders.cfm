@@ -26,6 +26,7 @@
     SELECT prescription_id, name, dosage_amount, dosage_unit
     FROM prescription
     WHERE patient_user_id = <cfqueryparam value="#patientUserId#" cfsqltype="cf_sql_bigint">
+      -- Compare dates, not times, so the prescription stays active through its end date in the user's time zone
       AND CAST(end_datetz AS date) >= <cfqueryparam value="#application.userToday()#" cfsqltype="cf_sql_date">
     ORDER BY name
 </cfquery>
@@ -48,7 +49,9 @@
                 </cfif>
                 <cfset arrayAppend(errors, "That reminder was not found, so nothing was deleted.")>
                 <cfcatch type="database">
-                    <cfset arrayAppend(errors, "The database could not delete the reminder: #cfcatch.message# #cfcatch.detail#")>
+                    <!--- Keep the real error in the log, show the patient a simple message --->
+                    <cflog file="medmanage" type="error" text="Reminder delete failed: #cfcatch.message# #cfcatch.detail#">
+                    <cfset arrayAppend(errors, "Something went wrong deleting the reminder. Please try again.")>
                 </cfcatch>
             </cftry>
         <cfelse>
@@ -107,7 +110,9 @@
                     <cfset arrayAppend(errors, "That reminder was not found, so nothing was updated.")>
                 </cfif>
                 <cfcatch type="database">
-                    <cfset arrayAppend(errors, "The database could not save the reminder: #cfcatch.message# #cfcatch.detail#")>
+                    <!--- Keep the real error in the log, show the patient a simple message --->
+                    <cflog file="medmanage" type="error" text="Reminder save failed: #cfcatch.message# #cfcatch.detail#">
+                    <cfset arrayAppend(errors, "Something went wrong saving the reminder. Please try again.")>
                 </cfcatch>
             </cftry>
         </cfif>
