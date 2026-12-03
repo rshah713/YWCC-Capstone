@@ -10,6 +10,10 @@
 
 <cfset message = "">
 <cfset messageIsSuccess = false>
+<cfif structKeyExists(url, "saved") AND url.saved EQ "1">
+    <cfset message = "Prescription saved.">
+    <cfset messageIsSuccess = true>
+</cfif>
 
 <cfif structKeyExists(form, "submitted")>
     <cfset errors = []>
@@ -89,8 +93,8 @@
                 FROM prescription WITH (UPDLOCK, HOLDLOCK)
             </cfquery>
         </cftransaction>
-        <cfset message = "Prescription saved.">
-        <cfset messageIsSuccess = true>
+        <!--- Redirect after saving, so a refresh or a second click can't save it again --->
+        <cflocation url="prescription-entry.cfm?saved=1" addtoken="false">
     <cfcatch type="database">
         <cfset message = "Something went wrong saving the prescription. Please try again.">
     </cfcatch>
