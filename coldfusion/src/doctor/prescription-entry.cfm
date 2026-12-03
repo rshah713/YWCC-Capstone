@@ -19,11 +19,24 @@
     <cfif NOT len(trim(form.name))>
         <cfset arrayAppend(errors, "Medication name is required.")>
     </cfif>
-    <cfif NOT len(trim(form.dosage_amount)) OR NOT isNumeric(form.dosage_amount)>
-        <cfset arrayAppend(errors, "Dosage amount must be a number.")>
+    <!--- Dosage is typed as one value like "2 mg", "0.5 g" or "1 tablet".
+          It's split into the number (dosage_amount) and the unit (dosage_unit) to save. --->
+    <cfset dosageText = structKeyExists(form, "dosage") ? trim(form.dosage) : "">
+    <cfset dosageAmount = "">
+    <cfset dosageUnit = "">
+    <cfset dosageParts = reFind("^([0-9]*\.?[0-9]+)\s*([A-Za-z].*)$", dosageText, 1, true)>
+    <cfif dosageParts.pos[1] GT 0>
+        <cfset dosageAmount = mid(dosageText, dosageParts.pos[2], dosageParts.len[2])>
+        <cfset dosageUnit = trim(mid(dosageText, dosageParts.pos[3], dosageParts.len[3]))>
     </cfif>
-    <cfif NOT len(trim(form.dosage_unit))>
-        <cfset arrayAppend(errors, "Dosage unit is required.")>
+    <cfif NOT len(dosageText)>
+        <cfset arrayAppend(errors, "Dosage is required, like 2 mg or 1 tablet.")>
+    <cfelseif NOT len(dosageAmount)>
+        <cfset arrayAppend(errors, "Enter the dosage as a number and a unit, like 2 mg or 1 tablet.")>
+    <cfelseif val(dosageAmount) LTE 0>
+        <cfset arrayAppend(errors, "Dosage must be greater than 0.")>
+    <cfelseif len(dosageUnit) GT 50>
+        <cfset arrayAppend(errors, "The dosage unit is too long.")>
     </cfif>
     <cfif NOT structKeyExists(form, "total_medication_count") OR NOT len(trim(form.total_medication_count)) OR NOT isValid("integer", trim(form.total_medication_count))>
         <cfset arrayAppend(errors, "Total quantity must be a whole number.")>
@@ -63,8 +76,8 @@
                 SELECT ISNULL(MAX(prescription_id), 0) + 1,
                     <cfqueryparam value="#form.name#" cfsqltype="cf_sql_varchar">,
                     <cfqueryparam value="#form.instructions#" cfsqltype="cf_sql_varchar">,
-                    <cfqueryparam value="#form.dosage_amount#" cfsqltype="cf_sql_decimal" scale="2">,
-                    <cfqueryparam value="#form.dosage_unit#" cfsqltype="cf_sql_varchar">,
+                    <cfqueryparam value="#dosageAmount#" cfsqltype="cf_sql_decimal" scale="2">,
+                    <cfqueryparam value="#dosageUnit#" cfsqltype="cf_sql_varchar">,
                     <cfqueryparam value="#form.total_medication_count#" cfsqltype="cf_sql_integer">,
                     <cfqueryparam value="#form.start_date#" cfsqltype="cf_sql_date">,
                     <cfqueryparam value="#form.end_date#" cfsqltype="cf_sql_date">,
@@ -121,7 +134,9 @@
 
         <p>
             <label>Patient<br>
-            <select name="patient_user_id" data-summary="Patient">
+            <select name="patient_user_id" data-summary="Patient" required>
+                <!--- Empty first choice, so the doctor has to pick a patient on purpose --->
+                <option value="" <cfif selectedPatientId EQ "">selected</cfif>>-- Select a patient --</option>
                 <cfloop query="patients">
                     <option value="#patients.user_id#"
                         <cfif selectedPatientId EQ patients.user_id>selected</cfif>
@@ -138,14 +153,8 @@
         </p>
 
         <p>
-            <label>Dosage amount<br>
-            <input type="text" name="dosage_amount" data-summary="Dosage amount" value="#encodeForHTML(structKeyExists(form, 'dosage_amount') ? form.dosage_amount : '0')#" required>
-            </label>
-        </p>
-
-        <p>
-            <label>Dosage unit (e.g. mg, tablet)<br>
-            <input type="text" name="dosage_unit" data-summary="Dosage unit" value="#encodeForHTML(structKeyExists(form, 'dosage_unit') ? form.dosage_unit : 'tablet')#" required>
+            <label>Dosage (e.g. 2 mg, 0.5 g, 1 tablet)<br>
+            <input type="text" name="dosage" data-summary="Dosage" placeholder="2 mg" maxlength="60" value="#encodeForHTML(structKeyExists(form, 'dosage') ? form.dosage : '')#" required>
             </label>
         </p>
 
