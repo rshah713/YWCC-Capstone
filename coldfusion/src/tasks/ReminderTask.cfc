@@ -95,9 +95,7 @@ component implements="cfide.scheduler.ITaskEventHandler" output="false" {
         var mail = new components.Mail("reminders");
         var sent = 0;
         var tz = variables.EMAIL_TIME_ZONE;
-        // Base URL for links in emails. The 127.0.0.1 default is only for running locally
-        // with CommandBox. deploy/deploy-coldfusion.sh warns when APP_BASE_URL is not set
-        // in Infisical; set it in production so patients get working links.
+        // Base URL for links in emails. Set APP_BASE_URL in Infisical once the app is hosted.
         var appUrl = server.system.environment.APP_BASE_URL ?: "http://127.0.0.1:9091";
 
         // Meetings starting within the next MEETING_REMINDER_MINUTES, not yet emailed.
