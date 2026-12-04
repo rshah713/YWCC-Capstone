@@ -19,6 +19,9 @@
     <cfset found = false>
 </cfif>
 
+<!--- The meeting is over once its end time has passed --->
+<cfset isOver = found AND dateCompare(qAppt.end_dtz, now()) LTE 0>
+
 <!--- "Back to calendar" opens the calendar on the appointment's month --->
 <cfset backLink = "calendar.cfm">
 <cfif found>
@@ -47,14 +50,20 @@
             <cfif NOT found>
                 <p>We couldn't find this appointment.</p>
             <cfelse>
-                <p class="lede"><cfif isPatient>See the details of your upcoming visit.<cfelse>Review this appointment before your visit.</cfif></p>
+                <!--- Say "past" for meetings that already ended --->
+                <p class="lede"><cfif isPatient>See the details of your <cfif isOver>past<cfelse>upcoming</cfif> visit.<cfelseif isOver>Review this past appointment.<cfelse>Review this appointment before your visit.</cfif></p>
 
                 <!--- The appointment itself --->
                 <section class="detail-section">
                     <h2>#encodeForHTML(qAppt.meeting_title)#</h2>
                     <p class="muted">Appointment ###qAppt.appointment_id#</p>
                     <p class="detail-actions">
-                        <a class="button-link" href="../meeting.cfm?jitsi_room_name=#urlEncodedFormat(qAppt.jitsi_room_name)#">Join Meeting</a>
+                        <!--- Only offer Join while the meeting hasn't ended --->
+                        <cfif NOT isOver>
+                            <a class="button-link" href="../meeting.cfm?jitsi_room_name=#urlEncodedFormat(qAppt.jitsi_room_name)#">Join Meeting</a>
+                        <cfelse>
+                            <span class="muted">This meeting has ended.</span>
+                        </cfif>
                     </p>
                     <dl>
                         <dt>Date</dt>
