@@ -34,7 +34,8 @@
            rx.total_medication_count,
            CAST(rx.start_datetz AS date) AS start_date,
            CAST(rx.end_datetz AS date)   AS end_date,
-           CASE WHEN rx.end_datetz >= SYSDATETIMEOFFSET() THEN 'Active' ELSE 'Past' END AS status,
+           -- Compare dates, not times: end dates are saved as midnight UTC, so it stays Active through the end date in the user's time zone
+           CASE WHEN CAST(rx.end_datetz AS date) >= <cfqueryparam value="#application.userToday()#" cfsqltype="cf_sql_date"> THEN 'Active' ELSE 'Past' END AS status,
            du.first_name AS doctor_first_name,
            du.last_name  AS doctor_last_name
     FROM prescription rx
