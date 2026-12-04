@@ -57,7 +57,8 @@ component {
             INNER JOIN dbo.[user] other ON other.user_id = #otherCol#
             LEFT JOIN dbo.meeting_notes mn ON mn.appointment_id = a.appointment_id
             WHERE #myCol# = :uid
-              AND a.start_dtz >= :rangeStart
+              -- Include meetings still in progress: it ends after the range starts and starts before the range ends
+              AND a.end_dtz   >  :rangeStart
               AND a.start_dtz <  :rangeEnd
             ORDER BY a.start_dtz",
             rangeParams(arguments.userId, arguments.rangeStart, arguments.rangeEnd),
