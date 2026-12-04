@@ -1,10 +1,10 @@
 <!--- Shown by meeting.cfm when the meeting is over, doesn't exist, or isn't this user's.
-      A normal page with the navbar and a way back, instead of a bare message. --->
+      Same layout as the other details pages: breadcrumb and back link at the top, then the message. --->
 <!DOCTYPE html>
 <html>
     <head>
         <cfinclude template="sharedHTMLHead.cfm">
-        <title>Meeting not available</title>
+        <title>Telehealth Meeting</title>
     </head>
 
     <body>
@@ -12,9 +12,13 @@
 
         <cfoutput>
         <div class="page-read">
-            <h1>This meeting isn't available</h1>
-            <p>It may have ended, or it isn't on your schedule.</p>
+            <!--- Breadcrumb and back link --->
+            <p class="crumb">Calendar / Telehealth / Meeting</p>
             <p><a class="back-link" href="/#application.authSuccessRedirect#">&larr; Back to calendar</a></p>
+
+            <h1>Telehealth Meeting</h1>
+
+            <p>This meeting isn't available. It may have ended, or it isn't on your schedule.</p>
         </div>
         </cfoutput>
     </body>
