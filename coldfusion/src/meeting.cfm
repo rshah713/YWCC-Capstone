@@ -1,7 +1,9 @@
 <cfinclude template="templates/auth_wall.cfm">
 
 <cfscript>
+    // No room given: show the "not available" page with a way back instead of a blank page
     if(!structKeyExists(url, "jitsi_room_name")) {
+        include "templates/meetingNotFound.cfm";
         abort;
     }
 
@@ -27,8 +29,9 @@
         }
     );
 
+    // Meeting is over, doesn't exist, or isn't yours: show a normal page with the navbar and a way back
     if(!res.recordCount()) {
-        writeOutput("<h1>No meetings on the schedule for you right now!</h1>");
+        include "templates/meetingNotFound.cfm";
         abort;
     }
 
